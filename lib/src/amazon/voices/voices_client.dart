@@ -1,32 +1,26 @@
 import 'package:cloud_text_to_speech/src/amazon/common/config.dart';
-import 'package:cloud_text_to_speech/src/common/http/base_client.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/retry.dart';
-import 'package:sigv4/sigv4.dart';
+import 'package:aws_client/polly_2016_06_10.dart' as polly;
 
-class VoicesClientAmazon extends BaseClient {
-  VoicesClientAmazon({required http.Client client})
-      : super(client: RetryClient(client));
-
-  @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) {
-    final sigv4Client = Sigv4Client(
-      keyId: ConfigAmazon.keyId,
-      accessKey: ConfigAmazon.accessKey,
+class VoicesClientAmazon {
+  Future<List<polly.Voice>> describeVoices() async {
+    final client = polly.Polly(
       region: ConfigAmazon.region,
-      serviceName: 'polly',
+      credentials: ConfigAmazon.credentials,
     );
 
-    final headers = sigv4Client.signedHeaders(
-      request.url.toString(),
-      method: request.method,
-      query: request.url.queryParameters,
-      headers: request.headers,
-      body: request is http.Request ? request.body : null,
-    );
+    try {
+      final voices = <polly.Voice>[];
+      String? nextToken;
 
-    request.headers.addAll(headers);
+      do {
+        final response = await client.describeVoices(nextToken: nextToken);
+        voices.addAll(response.voices ?? const []);
+        nextToken = response.nextToken;
+      } while (nextToken != null && nextToken.isNotEmpty);
 
-    return client.send(request);
+      return voices;
+    } finally {
+      client.close();
+    }
   }
 }

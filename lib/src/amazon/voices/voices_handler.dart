@@ -1,25 +1,23 @@
-import 'package:cloud_text_to_speech/src/amazon/common/constants.dart';
+import 'package:cloud_text_to_speech/src/amazon/common/aws_exception_mapper.dart';
 import 'package:cloud_text_to_speech/src/amazon/voices/voices_client.dart';
-import 'package:cloud_text_to_speech/src/amazon/voices/voices_response_mapper.dart';
+import 'package:cloud_text_to_speech/src/amazon/voices/voice_model.dart';
 import 'package:cloud_text_to_speech/src/amazon/voices/voices_responses.dart';
-import 'package:http/http.dart' as http;
+import 'package:cloud_text_to_speech/src/common/utils/helpers.dart';
 
 class VoicesHandlerAmazon {
   Future<VoicesSuccessAmazon> getVoices() async {
-    final client = http.Client();
-    final voiceClient = VoicesClientAmazon(client: client);
-
+    final voiceClient = VoicesClientAmazon();
     try {
-      final mapper = VoicesResponseMapperAmazon();
-      final response = await voiceClient.get(Uri.parse(EndpointsAmazon.voices));
-      final voicesResponse = mapper.map(response);
-      if (voicesResponse is VoicesSuccessAmazon) {
-        return voicesResponse;
-      } else {
-        throw voicesResponse;
-      }
-    } catch (e) {
-      rethrow;
+      var voices = (await voiceClient.describeVoices())
+          .map(VoiceAmazon.fromPollyVoice)
+          .toList(growable: false);
+
+      voices = Helpers.removeVoiceDuplicates(voices);
+      voices = Helpers.sortVoices(voices);
+
+      return VoicesSuccessAmazon(voices: voices);
+    } catch (error) {
+      throw mapVoicesExceptionAmazon(error);
     }
   }
 }

@@ -37,7 +37,7 @@ class AudioFailedUnsupportedAmazon extends AudioResponseAmazon {
                 "Unsupported Media Type It's possible that the wrong Content-Type was provided. Content-Type should be set to application/ssml+xml.");
 }
 
-class AudioFailedTooManyRequestAmazon extends BaseResponse {
+class AudioFailedTooManyRequestAmazon extends AudioResponseAmazon {
   AudioFailedTooManyRequestAmazon()
       : super(
             code: 429,

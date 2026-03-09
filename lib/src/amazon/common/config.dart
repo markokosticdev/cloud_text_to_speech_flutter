@@ -1,3 +1,5 @@
+import 'package:aws_client/polly_2016_06_10.dart' show AwsClientCredentials;
+
 ///Holds all configurations
 class ConfigAmazon {
   static late final String _keyId;
@@ -35,4 +37,9 @@ class ConfigAmazon {
     }
     return ConfigAmazon._region;
   }
+
+  static AwsClientCredentials get credentials => AwsClientCredentials(
+        accessKey: keyId,
+        secretKey: accessKey,
+      );
 }

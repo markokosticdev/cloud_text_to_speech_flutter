@@ -15,7 +15,7 @@ dependencies:
   build_runner: ^2.4.6
   locale_names: ^1.1.1
   xml: ^6.3.0
-  sigv4: ^5.0.0
+  aws_client: ^0.7.1
 
 dev_dependencies:
   flutter_test:
