@@ -1,19 +1,24 @@
-import 'package:aws_client/polly_2016_06_10.dart' as polly;
+// ignore_for_file: implementation_imports
+
+import 'package:aws_client/src/shared/shared.dart' as aws;
 import 'package:cloud_text_to_speech/src/amazon/audio/audio_responses.dart';
 import 'package:cloud_text_to_speech/src/amazon/voices/voices_responses.dart';
 
 VoicesResponseAmazon mapVoicesExceptionAmazon(Object error) {
-  if (error is polly.InvalidNextTokenException) {
-    return VoicesFailedBadRequestAmazon(reasonPhrase: error.message);
-  }
-  if (error is polly.ServiceFailureException) {
-    return VoicesFailedBadGateWayAmazon();
-  }
-  if (_looksUnauthorized(error)) {
-    return VoicesFailedUnauthorizedAmazon();
-  }
-  if (_looksRateLimited(error)) {
-    return VoicesFailedTooManyRequestsAmazon();
+  if (error is aws.GenericAwsException) {
+    final code = int.tryParse(error.code);
+    if (code == 400) {
+      return VoicesFailedBadRequestAmazon(reasonPhrase: error.message);
+    }
+    if (code == 401 || code == 403 || _looksUnauthorized(error)) {
+      return VoicesFailedUnauthorizedAmazon();
+    }
+    if (code == 429 || _looksRateLimited(error)) {
+      return VoicesFailedTooManyRequestsAmazon();
+    }
+    if (code == 500 || code == 502) {
+      return VoicesFailedBadGateWayAmazon();
+    }
   }
 
   return VoicesFailedUnknownErrorAmazon(
@@ -23,27 +28,26 @@ VoicesResponseAmazon mapVoicesExceptionAmazon(Object error) {
 }
 
 AudioResponseAmazon mapAudioExceptionAmazon(Object error) {
-  if (error is polly.InvalidLexiconException ||
-      error is polly.InvalidSampleRateException ||
-      error is polly.InvalidSsmlException ||
-      error is polly.LanguageNotSupportedException ||
-      error is polly.LexiconNotFoundException ||
-      error is polly.TextLengthExceededException ||
-      error is polly.EngineNotSupportedException) {
-    return AudioFailedBadRequestAmazon(reasonPhrase: _messageFrom(error));
-  }
-  if (error is polly.MarksNotSupportedForFormatException ||
-      error is polly.SsmlMarksNotSupportedForTextTypeException) {
-    return AudioFailedUnsupportedAmazon();
-  }
-  if (error is polly.ServiceFailureException) {
-    return AudioFailedBadGatewayAmazon();
-  }
-  if (_looksUnauthorized(error)) {
-    return AudioFailedUnauthorizedAmazon();
-  }
-  if (_looksRateLimited(error)) {
-    return AudioFailedTooManyRequestAmazon();
+  if (error is aws.GenericAwsException) {
+    final code = int.tryParse(error.code);
+    final type = (error.type ?? '').toLowerCase();
+    if (type.contains('marksnotsupported') ||
+        type.contains('ssmlmarksnotsupportedfortexttype') ||
+        code == 415) {
+      return AudioFailedUnsupportedAmazon();
+    }
+    if (code == 400) {
+      return AudioFailedBadRequestAmazon(reasonPhrase: error.message);
+    }
+    if (code == 401 || code == 403 || _looksUnauthorized(error)) {
+      return AudioFailedUnauthorizedAmazon();
+    }
+    if (code == 429 || _looksRateLimited(error)) {
+      return AudioFailedTooManyRequestAmazon();
+    }
+    if (code == 500 || code == 502) {
+      return AudioFailedBadGatewayAmazon();
+    }
   }
   if (error is FormatException || error is ArgumentError) {
     return AudioFailedUnsupportedAmazon();
@@ -53,19 +57,6 @@ AudioResponseAmazon mapAudioExceptionAmazon(Object error) {
     code: _statusCodeFrom(error) ?? 500,
     reason: error.toString(),
   );
-}
-
-String? _messageFrom(Object error) {
-  return switch (error) {
-    polly.InvalidLexiconException(message: final message) => message,
-    polly.InvalidSampleRateException(message: final message) => message,
-    polly.InvalidSsmlException(message: final message) => message,
-    polly.LanguageNotSupportedException(message: final message) => message,
-    polly.LexiconNotFoundException(message: final message) => message,
-    polly.TextLengthExceededException(message: final message) => message,
-    polly.EngineNotSupportedException(message: final message) => message,
-    _ => null,
-  };
 }
 
 bool _looksUnauthorized(Object error) {

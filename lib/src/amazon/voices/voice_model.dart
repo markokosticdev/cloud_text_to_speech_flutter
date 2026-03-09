@@ -1,6 +1,5 @@
 import 'dart:ui';
 
-import 'package:aws_client/polly_2016_06_10.dart' as polly;
 import 'package:cloud_text_to_speech/src/common/locale/locale_helpers.dart';
 import 'package:cloud_text_to_speech/src/common/locale/locale_model.dart';
 import 'package:cloud_text_to_speech/src/common/tts/tts_providers.dart';
@@ -45,33 +44,6 @@ class VoiceAmazon extends VoiceUniversal {
 
   factory VoiceAmazon.fromJson(Map<String, dynamic> json) =>
       _$VoiceAmazonFromJson(json);
-
-  factory VoiceAmazon.fromPollyVoice(polly.Voice voice) {
-    final supportedEngines = voice.supportedEngines
-            ?.map((engine) => engine.value.toLowerCase())
-            .toList(growable: false) ??
-        const <String>[];
-    final code = voice.id?.value;
-    final nativeName = voice.name;
-    final gender = voice.gender?.value;
-    final languageCode = voice.languageCode?.value;
-
-    if (code == null ||
-        nativeName == null ||
-        gender == null ||
-        languageCode == null) {
-      throw Exception('Incomplete Polly voice payload for ${voice.name}');
-    }
-
-    return VoiceAmazon(
-      engines: supportedEngines,
-      code: code,
-      name: code,
-      nativeName: nativeName,
-      gender: gender,
-      locale: _toLocale(languageCode),
-    );
-  }
 
   static List<String> _toEngines(List<dynamic> supportedEngines) {
     if (supportedEngines.isNotEmpty) {

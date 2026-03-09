@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:cloud_text_to_speech/src/amazon/audio/audio_client.dart';
 import 'package:cloud_text_to_speech/src/amazon/audio/audio_request_param.dart';
 import 'package:cloud_text_to_speech/src/amazon/audio/audio_responses.dart';
@@ -21,7 +19,7 @@ class AudioHandlerAmazon {
         supportedEngines: params.voice.engines,
       );
 
-      return AudioSuccessAmazon(audio: response.audioStream ?? Uint8List(0));
+      return AudioSuccessAmazon(audio: response);
     } catch (error) {
       throw mapAudioExceptionAmazon(error);
     }

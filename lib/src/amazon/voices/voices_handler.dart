@@ -9,7 +9,7 @@ class VoicesHandlerAmazon {
     final voiceClient = VoicesClientAmazon();
     try {
       var voices = (await voiceClient.describeVoices())
-          .map(VoiceAmazon.fromPollyVoice)
+          .map(VoiceAmazon.fromJson)
           .toList(growable: false);
 
       voices = Helpers.removeVoiceDuplicates(voices);
