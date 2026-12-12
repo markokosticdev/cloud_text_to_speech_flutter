@@ -12,8 +12,16 @@ class AudioRequestParamsMicrosoft {
   final List<String>? ssmlChunks;
   final String audioFormat;
   final String? audioStreamFormat;
+  /// SSML prosody rate. The accepted tokens are documented on TtsParamsMicrosoft.
   final String rate;
+
+  /// SSML prosody pitch. The accepted tokens are documented on TtsParamsMicrosoft.
   final String pitch;
+
+  /// Optional multilingual locale wrapped in `<lang xml:lang="...">`.
+  ///
+  /// When [voice.secondaryLocales] is present, this must be one of those values.
+  final String? secondaryLocale;
   final ConvertProcessOptions processOptions;
   final TextOptions? textOptions;
   final SsmlOptions? ssmlOptions;
@@ -28,6 +36,7 @@ class AudioRequestParamsMicrosoft {
     this.audioStreamFormat,
     required this.rate,
     required this.pitch,
+    this.secondaryLocale,
     ConvertProcessOptions? processOptions,
     this.textOptions,
     this.ssmlOptions,

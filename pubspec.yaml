@@ -10,12 +10,12 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # sigv4 5.0.0 requires http 0.13. http 1.x lands with the signer replacement.
-  http: ^0.13.6
+  http: ^1.7.0
   json_annotation: ^4.12.0
   locale_names: ^1.1.1
   xml: '>=7.1.0 <7.2.0'
-  sigv4: ^5.0.0
+  aws_common: '>=0.7.15 <0.8.0'
+  aws_signature_v4: ^0.6.13
 
 dev_dependencies:
   flutter_test:

@@ -1,9 +1,18 @@
 import 'package:cloud_text_to_speech/src/amazon/audio/audio_request_param.dart';
 
+/// Amazon Polly synthesis request.
+///
+/// [rate] and [pitch] are SSML prosody strings. They are written into
+/// `<prosody>` on the SSML path. Plain [text] is sent with `TextType: text`
+/// and does not apply them.
+///
+/// Rate accepts `x-slow`, `slow`, `medium`, `fast`, `x-fast`, a percentage
+/// such as `80%` or `120%`, or a relative change such as `+10%`.
+/// Pitch accepts `x-low`, `low`, `medium`, `high`, `x-high`, or a relative
+/// change such as `+2st`, `-10Hz`, or `+5%`.
+///
+/// `default` is this library's placeholder and is forwarded as written.
 class TtsParamsAmazon extends AudioRequestParamsAmazon {
-  /// Rate is the speed at which the voice will speak.
-  ///
-  /// * `rate` defaults to `default` and is applied on the SSML path.
   TtsParamsAmazon({
     required super.voice,
     required super.audioFormat,

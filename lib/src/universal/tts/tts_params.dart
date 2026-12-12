@@ -14,7 +14,20 @@ class TtsParamsUniversal {
   final List<String>? ssmlChunks;
   final String audioFormat;
   final String? audioStreamFormat;
+
+  /// SSML prosody rate: `x-slow`, `slow`, `medium`, `fast`, `x-fast`,
+  /// a percentage such as `80%`, or a relative change such as `+10%`.
+  ///
+  /// `default` is forwarded as written. Google and Amazon apply it only on the
+  /// SSML path. Microsoft applies it on text and SSML because both are wrapped
+  /// in `<prosody>`. This is not a Google `speakingRate` double.
   final String rate;
+
+  /// SSML prosody pitch: `x-low`, `low`, `medium`, `high`, `x-high`,
+  /// or a relative change such as `+2st`, `-10Hz`, or `+5%`.
+  ///
+  /// `default` is forwarded as written. Google and Amazon apply it only on the
+  /// SSML path. Microsoft applies it on text and SSML.
   final String pitch;
   final ConvertProcessOptions processOptions;
   final AudioOutputFormatMapperUniversal audioFormatMapper;

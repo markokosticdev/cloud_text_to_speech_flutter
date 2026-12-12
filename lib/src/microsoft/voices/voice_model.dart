@@ -42,6 +42,8 @@ class VoiceMicrosoft extends VoiceUniversal {
   String? status;
   @JsonKey(name: "WordsPerMinute", includeToJson: false)
   String? wordsPerMinute;
+  @JsonKey(name: "SecondaryLocaleList", includeToJson: false)
+  List<String>? secondaryLocales;
 
   VoiceMicrosoft(
       {this.provider = TtsProviders.microsoft,
@@ -54,7 +56,8 @@ class VoiceMicrosoft extends VoiceUniversal {
       this.sampleRateHertz,
       this.styleList,
       this.status,
-      this.wordsPerMinute})
+      this.wordsPerMinute,
+      this.secondaryLocales})
       : super(
             provider: provider,
             engines: engines,

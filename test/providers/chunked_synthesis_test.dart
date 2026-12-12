@@ -95,13 +95,14 @@ void main() {
     expect(first['Text'], 'Hello.');
     expect(second['Text'], 'World.');
     expect(client.calls, 2);
-    expect(
-      client.headers.first.keys.map((key) => key.toLowerCase()),
-      contains('authorization'),
-    );
-    expect(
-      client.headers.last.keys.map((key) => key.toLowerCase()),
-      contains('authorization'),
-    );
+    expect(_authorization(client.headers.first), startsWith('AWS4-HMAC-SHA256'));
+    expect(_authorization(client.headers.last), startsWith('AWS4-HMAC-SHA256'));
   });
+}
+
+String _authorization(Map<String, String> headers) {
+  for (final entry in headers.entries) {
+    if (entry.key.toLowerCase() == 'authorization') return entry.value;
+  }
+  return '';
 }

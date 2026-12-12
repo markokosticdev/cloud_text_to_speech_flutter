@@ -21,4 +21,7 @@ VoiceMicrosoft _$VoiceMicrosoftFromJson(Map<String, dynamic> json) =>
           .toList(),
       status: json['Status'] as String?,
       wordsPerMinute: json['WordsPerMinute'] as String?,
+      secondaryLocales: (json['SecondaryLocaleList'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
     );

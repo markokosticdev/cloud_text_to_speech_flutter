@@ -44,6 +44,7 @@ class AudioHandlerMicrosoft {
               pitch: params.pitch,
               voice: params.voice,
               options: params.ssmlOptions,
+              secondaryLocale: params.secondaryLocale,
             ).processedSsmlChunks()
           : TextMicrosoft(
               text: params.text,
@@ -52,6 +53,7 @@ class AudioHandlerMicrosoft {
               pitch: params.pitch,
               voice: params.voice,
               options: params.textOptions,
+              secondaryLocale: params.secondaryLocale,
             ).processedTextChunks();
 
       final results = await _synthesize(params, chunks, audioClient, mapper);

@@ -1,6 +1,7 @@
 import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_base.dart';
 import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_options.dart';
 import 'package:cloud_text_to_speech/src/common/utils/helpers.dart';
+import 'package:cloud_text_to_speech/src/microsoft/common/secondary_locale.dart';
 import 'package:cloud_text_to_speech/src/microsoft/voices/voice_model.dart';
 
 const int microsoftSsmlSplitLimit = 10000;
@@ -19,6 +20,7 @@ class SsmlMicrosoft extends SsmlBase<VoiceMicrosoft, SsmlOptions> {
     SsmlOptions? options,
     super.validateEnabled,
     super.validationMode = SsmlValidationMode.warn,
+    this.secondaryLocale,
   }) : super(
           ssml: ssml ?? text,
           options: options ??
@@ -27,6 +29,8 @@ class SsmlMicrosoft extends SsmlBase<VoiceMicrosoft, SsmlOptions> {
                     splitLimit: microsoftSsmlSplitLimit),
               ),
         );
+
+  final String? secondaryLocale;
 
   @Deprecated('Use processedSsmlChunks(). rawSsml skips sanitizing and splitting.')
   String get rawSsml {
@@ -51,6 +55,11 @@ class SsmlMicrosoft extends SsmlBase<VoiceMicrosoft, SsmlOptions> {
     if (selected == null) {
       throw StateError('Microsoft SSML processing requires a voice.');
     }
+    final spoken = wrapMicrosoftSecondaryLocale(
+      content: ssml,
+      secondaryLocale: secondaryLocale,
+      voice: selected,
+    );
     String ssmlWithRoot = '<speak version="1.0" '
         'xmlns="http://www.w3.org/2001/10/synthesis" '
         'xml:lang="${selected.locale.code}">'
@@ -58,7 +67,7 @@ class SsmlMicrosoft extends SsmlBase<VoiceMicrosoft, SsmlOptions> {
         'xml:gender="${selected.gender}" '
         'name="${selected.code}">'
         '<prosody rate="$rate" pitch="$pitch">'
-        '$ssml'
+        '$spoken'
         '</prosody></voice></speak>';
 
     return ssmlWithRoot.replaceAll(RegExp(r'\s*\n\s*'), '').replaceAllMapped(
