@@ -2,8 +2,7 @@ import 'package:cloud_text_to_speech/src/common/http/base_response.dart';
 import 'package:cloud_text_to_speech/src/microsoft/voices/voice_model.dart';
 
 class VoicesResponseMicrosoft extends BaseResponse {
-  VoicesResponseMicrosoft({required int code, required String reason})
-      : super(code: code, reason: reason);
+  VoicesResponseMicrosoft({required super.code, required super.reason});
 }
 
 class VoicesSuccessMicrosoft extends VoicesResponseMicrosoft {
@@ -45,6 +44,5 @@ class VoicesFailedBadGateWayMicrosoft extends VoicesResponseMicrosoft {
 }
 
 class VoicesFailedUnknownErrorMicrosoft extends VoicesResponseMicrosoft {
-  VoicesFailedUnknownErrorMicrosoft({required int code, required String reason})
-      : super(code: code, reason: reason);
+  VoicesFailedUnknownErrorMicrosoft({required super.code, required super.reason});
 }

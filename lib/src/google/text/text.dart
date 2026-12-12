@@ -5,16 +5,12 @@ const int googleTextSplitLimit = 5000;
 
 class TextGoogle extends TextBase<Never, TextOptions> {
   TextGoogle({
-    String? text,
-    List<String>? textChunks,
-    required String rate,
-    required String pitch,
+    super.text,
+    super.textChunks,
+    required super.rate,
+    required super.pitch,
     TextOptions? options,
   }) : super(
-          text: text,
-          textChunks: textChunks,
-          rate: rate,
-          pitch: pitch,
           voiceId: 'google',
           options: options ??
               TextOptions(

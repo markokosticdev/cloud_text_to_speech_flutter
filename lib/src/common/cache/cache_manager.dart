@@ -203,7 +203,7 @@ class CacheManager<T> {
       size += 64;
       try {
         size += jsonEncode(entry.data).length * 2;
-      } catch (_) {
+      } on Object {
         size += 128;
       }
     });

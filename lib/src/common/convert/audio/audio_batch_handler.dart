@@ -97,7 +97,7 @@ class AudioBatchHandler {
       ));
       completed.value++;
       options.onProgress?.call(completed.value, total, batch);
-    } catch (error, stackTrace) {
+    } on Object catch (error, stackTrace) {
       final processingTime = options.enableTiming
           ? DateTime.now().difference(started).inMilliseconds
           : 0;

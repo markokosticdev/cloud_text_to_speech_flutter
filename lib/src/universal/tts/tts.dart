@@ -156,7 +156,7 @@ class TtsUniversal {
     TtsUniversal._provider = provider.toLowerCase();
     Log.d("TtsUniversal provider set to: $provider");
 
-    final initialisedProviders = [];
+    final initialisedProviders = <String>[];
 
     if (!_initDone) {
       if (google != null) {

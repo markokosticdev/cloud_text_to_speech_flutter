@@ -98,9 +98,9 @@ class _MyHomePageState extends State<MyHomePage> {
             audioSize =
                 "${(audioBytesGoogle.lengthInBytes / (1024 * 1024)).toStringAsPrecision(2)} Mb";
           });
-        } catch (e) {
-          rethrow;
+        } on Object catch (e) {
           print("Something went wrong: $e");
+          rethrow;
         }
         break;
       case 'microsoft':

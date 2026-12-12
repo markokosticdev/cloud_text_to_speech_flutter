@@ -4,8 +4,7 @@ import 'package:cloud_text_to_speech/src/common/http/base_header.dart';
 abstract class AuthenticationHeaderMicrosoft extends BaseHeader {
   ///[type] The type of Microsoft Authorisation Header to use.
   ///[value] The value assigned to the [type].
-  AuthenticationHeaderMicrosoft({required String type, required String value})
-      : super(type: type, value: value);
+  AuthenticationHeaderMicrosoft({required super.type, required super.value});
 }
 
 ///Authentication using Ocp-Apim-Subscription-Key header type

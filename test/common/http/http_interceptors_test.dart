@@ -9,7 +9,7 @@ void main() {
 
       final interceptor = HttpInterceptors.compose([
         (req) => req.headers['x-one'] = '1',
-        (req) => req.headers['x-two'] = req.headers['x-one']! + '2',
+        (req) => req.headers['x-two'] = '${req.headers['x-one']!}2',
       ]);
 
       interceptor(request);

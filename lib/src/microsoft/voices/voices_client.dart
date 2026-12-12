@@ -6,11 +6,9 @@ import 'package:http/http.dart' as http;
 
 class VoicesClientMicrosoft extends BaseClient {
   VoicesClientMicrosoft(
-      {required http.Client client,
-      required AuthenticationHeaderMicrosoft header})
+      {required super.client,
+      required AuthenticationHeaderMicrosoft super.header})
       : super(
-          client: client,
-          header: header,
           rateLimiter: ConfigMicrosoft.enableRateLimiter
               ? HttpRateLimiter(
                   minInterval: Duration(

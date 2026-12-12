@@ -11,8 +11,7 @@ class TextSplitter {
     TextRootTemplateMapper rootTemplate,
     TextOptions options,
   ) {
-    final rootTemplateMinimized =
-        (String value) => SsmlMinimizer.minimize(rootTemplate(value));
+    String rootTemplateMinimized(String value) => SsmlMinimizer.minimize(rootTemplate(value));
     final rootTemplateLength = rootTemplateMinimized('').length;
     final adjustedSplitLimit = options.splitLimit - rootTemplateLength;
     const minimumContentLength = 50;

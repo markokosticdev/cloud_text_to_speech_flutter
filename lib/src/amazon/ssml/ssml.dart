@@ -6,33 +6,35 @@ const int amazonSsmlSplitLimit = 3000;
 
 class SsmlAmazon extends SsmlBase<Never, SsmlOptions> {
   SsmlAmazon({
+    @Deprecated(
+      'Use ssml. This parameter is SSML markup, while request text is plain text.',
+    )
     String? text,
     String? ssml,
-    List<String>? ssmlChunks,
-    required String rate,
-    required String pitch,
+    super.ssmlChunks,
+    required super.rate,
+    required super.pitch,
     SsmlOptions? options,
-    bool validateEnabled = true,
-    SsmlValidationMode validationMode = SsmlValidationMode.warn,
+    super.validateEnabled,
+    super.validationMode = SsmlValidationMode.warn,
   }) : super(
           ssml: ssml ?? text,
-          ssmlChunks: ssmlChunks,
-          rate: rate,
-          pitch: pitch,
           voiceId: 'amazon',
           options: options ??
               SsmlOptions(
                 defaults:
                     const SsmlOptionsDefaults(splitLimit: amazonSsmlSplitLimit),
               ),
-          validateEnabled: validateEnabled,
-          validationMode: validationMode,
         );
 
+  @Deprecated('Use processedSsmlChunks(). rawSsml skips sanitizing and splitting.')
   String get rawSsml {
     return ssmlRootTemplate(ssml ?? '');
   }
 
+  @Deprecated(
+    'Use processedSsmlChunks(). This getter returns one chunk and throws when the input splits.',
+  )
   String get sanitizedSsml {
     final chunks = processedSsmlChunks();
     if (chunks.isEmpty) return ssmlRootTemplate('');

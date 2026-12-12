@@ -5,9 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:sigv4/sigv4.dart';
 
 class VoicesClientAmazon extends BaseClient {
-  VoicesClientAmazon({required http.Client client})
+  VoicesClientAmazon({required super.client})
       : super(
-          client: client,
           rateLimiter: ConfigAmazon.enableRateLimiter
               ? HttpRateLimiter(
                   minInterval:

@@ -74,7 +74,7 @@ class SsmlValidator {
     XmlDocument document;
     try {
       document = XmlDocument.parse(ssml);
-    } catch (_) {
+    } on Object {
       errors.add(SsmlValidationIssue(
         code: 'INVALID_XML',
         message: 'SSML is not a well-formed XML document',
@@ -149,7 +149,7 @@ class SsmlValidator {
     try {
       XmlDocument.parse(xml);
       return true;
-    } catch (_) {
+    } on Object {
       return false;
     }
   }

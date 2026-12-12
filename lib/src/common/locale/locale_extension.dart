@@ -6,7 +6,7 @@ export 'package:locale_names/locale_names.dart';
 
 extension DisplayNamesExt on Locale {
   String? get defaultDisplayScript {
-    if (this.scriptCode != null) {
+    if (scriptCode != null) {
       final lookup = _getLookupExt();
       final scriptCode = this.scriptCode;
       return lookup[scriptCode];
@@ -15,7 +15,7 @@ extension DisplayNamesExt on Locale {
   }
 
   String? get nativeDisplayScript {
-    if (this.scriptCode != null) {
+    if (scriptCode != null) {
       final lookup = _getLookupExt(locale: this);
       final scriptCode = this.scriptCode;
       return lookup[scriptCode];
@@ -24,7 +24,7 @@ extension DisplayNamesExt on Locale {
   }
 
   String? displayScriptIn(Locale locale) {
-    if (this.scriptCode != null) {
+    if (scriptCode != null) {
       final lookup = _getLookupExt(locale: locale);
       final scriptCode = this.scriptCode;
       return lookup[scriptCode];
@@ -34,23 +34,26 @@ extension DisplayNamesExt on Locale {
 
   Map<String, String> _getLookupExt({Locale? locale}) {
     if (locale == null) {
-      return DisplayNames.tables['en']!;
+      return _asStringMap(DisplayNames.tables['en']);
     }
-    String name = locale.toString();
-    return _loadExt(name);
+    return _loadExt(locale.toString());
   }
 
   Map<String, String> _loadExt(String name) {
-    Map<String, String> parent = Map.from(DisplayNames.tables['en']!);
-    List<String> parts = name.split('_');
-    if (parts.length > 1) {
-      String parentName = parts.sublist(0, parts.length - 1).join("_");
-      parent = _loadExt(parentName);
-    }
-    Map<String, dynamic>? data = DisplayNames.tables[name];
+    final parts = name.split('_');
+    final parent = parts.length > 1
+        ? _loadExt(parts.sublist(0, parts.length - 1).join('_'))
+        : _asStringMap(DisplayNames.tables['en']);
+    final data = DisplayNames.tables[name];
     if (data != null) {
-      parent.addAll(data as Map<String, String>);
+      parent.addAll(_asStringMap(data));
     }
     return parent;
+  }
+
+  Map<String, String> _asStringMap(Object? value) {
+    if (value is Map<String, String>) return Map<String, String>.from(value);
+    if (value is Map) return Map<String, String>.from(value);
+    throw StateError('Locale display names are not a string map.');
   }
 }

@@ -7,19 +7,15 @@ import 'package:http/http.dart' as http;
 
 class AudioClientMicrosoft extends BaseClient {
   AudioClientMicrosoft({
-    required http.Client client,
+    required super.client,
     required AuthenticationHeaderMicrosoft authHeader,
-    required AudioTypeHeaderMicrosoft audioTypeHeader,
+    required this._audioTypeHeader,
     bool useConfigRateLimiter = true,
-    int retries = 3,
-    Duration retryDelay = const Duration(milliseconds: 200),
+    super.retries,
+    super.retryDelay,
     this.algorithmGate,
-  })  : _audioTypeHeader = audioTypeHeader,
-        super(
-          client: client,
+  })  : super(
           header: authHeader,
-          retries: retries,
-          retryDelay: retryDelay,
           rateLimiter: useConfigRateLimiter && ConfigMicrosoft.enableRateLimiter
               ? HttpRateLimiter(
                   minInterval: Duration(

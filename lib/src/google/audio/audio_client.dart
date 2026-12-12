@@ -6,17 +6,14 @@ import 'package:http/http.dart' as http;
 
 class AudioClientGoogle extends BaseClient {
   AudioClientGoogle({
-    required http.Client client,
+    required super.client,
     required AuthenticationHeaderGoogle authHeader,
     bool useConfigRateLimiter = true,
-    int retries = 3,
-    Duration retryDelay = const Duration(milliseconds: 200),
+    super.retries,
+    super.retryDelay,
     this.algorithmGate,
   }) : super(
-          client: client,
           header: authHeader,
-          retries: retries,
-          retryDelay: retryDelay,
           rateLimiter: useConfigRateLimiter && ConfigGoogle.enableRateLimiter
               ? HttpRateLimiter(
                   minInterval: Duration(

@@ -1,9 +1,7 @@
 abstract class BaseHeader {
-  ///[type] The type of Header to use.
-  ///[value] The value assigned to the [type].
-  BaseHeader({required String type, required String value})
-      : _type = type,
-        _value = value;
+  ///[_type] The type of Header to use.
+  ///[_value] The value assigned to the [_type].
+  BaseHeader({required this._type, required this._value});
 
   final String _type;
   final String _value;

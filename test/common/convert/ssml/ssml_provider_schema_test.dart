@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('Provider SSML Schemas', () {
     test('Google sanitizer removes unsupported tags and attributes', () {
-      final ssml = SsmlGoogle(text: '', rate: '1.0', pitch: '0');
+      final ssml = SsmlGoogle(ssml: '', rate: '1.0', pitch: '0');
       const input =
           '<speak><audio src="a.mp3" invalid="x">fallback</audio><unsupported>Hello</unsupported></speak>';
       final sanitized = ssml.sanitizeSsml(input);
@@ -30,7 +30,7 @@ void main() {
         locale: VoiceLocale.code(code: 'en-US'),
       );
       final ssml =
-          SsmlMicrosoft(text: '', rate: '1.0', pitch: '0', voice: voice);
+          SsmlMicrosoft(ssml: '', rate: '1.0', pitch: '0', voice: voice);
       const input =
           '<speak><mstts:express-as style="cheerful" invalid="x">Hello</mstts:express-as></speak>';
       final sanitized = ssml.sanitizeSsml(input);
@@ -44,7 +44,7 @@ void main() {
 
     test('Amazon sanitizer keeps amazon tags and removes unsupported elements',
         () {
-      final ssml = SsmlAmazon(text: '', rate: '1.0', pitch: '0');
+      final ssml = SsmlAmazon(ssml: '', rate: '1.0', pitch: '0');
       const input =
           '<speak><amazon:domain name="news">Hello</amazon:domain><unsupported>world</unsupported></speak>';
       final sanitized = ssml.sanitizeSsml(input);
@@ -59,7 +59,7 @@ void main() {
 
     test('Google sanitizer handles deeply nested allowed/disallowed elements',
         () {
-      final ssml = SsmlGoogle(text: '', rate: '1.0', pitch: '0');
+      final ssml = SsmlGoogle(ssml: '', rate: '1.0', pitch: '0');
       const input = '''
 <speak>
   <audio src="file.mp3" volume="loud" soundLevel="1.2">
@@ -89,7 +89,7 @@ void main() {
     });
 
     test('Google sanitizer handles malformed XML gracefully', () {
-      final ssml = SsmlGoogle(text: '', rate: '1.0', pitch: '0');
+      final ssml = SsmlGoogle(ssml: '', rate: '1.0', pitch: '0');
       const input = '<speak>Hello <unclosed world</speak>';
 
       expect(() => ssml.sanitizeSsml(input), returnsNormally);
@@ -99,7 +99,7 @@ void main() {
 
     test('Google sanitizer removes unknown namespaced tags but keeps content',
         () {
-      final ssml = SsmlGoogle(text: '', rate: '1.0', pitch: '0');
+      final ssml = SsmlGoogle(ssml: '', rate: '1.0', pitch: '0');
       const input =
           '<speak xmlns:custom="http://example.com"><custom:tag>Hello</custom:tag></speak>';
       final sanitized = ssml.sanitizeSsml(input);

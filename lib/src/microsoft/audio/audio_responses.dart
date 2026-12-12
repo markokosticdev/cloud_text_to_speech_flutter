@@ -3,8 +3,7 @@ import 'dart:typed_data';
 import 'package:cloud_text_to_speech/src/common/http/base_response.dart';
 
 abstract class AudioResponseMicrosoft extends BaseResponse {
-  AudioResponseMicrosoft({required int code, required String reason})
-      : super(code: code, reason: reason);
+  AudioResponseMicrosoft({required super.code, required super.reason});
 }
 
 class AudioSuccessMicrosoft extends AudioResponseMicrosoft {
@@ -54,6 +53,5 @@ class AudioFailedBadGatewayMicrosoft extends AudioResponseMicrosoft {
 }
 
 class AudioFailedUnknownErrorMicrosoft extends AudioResponseMicrosoft {
-  AudioFailedUnknownErrorMicrosoft({required int code, required String reason})
-      : super(code: code, reason: reason);
+  AudioFailedUnknownErrorMicrosoft({required super.code, required super.reason});
 }

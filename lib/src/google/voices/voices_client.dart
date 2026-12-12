@@ -6,12 +6,10 @@ import 'package:http/http.dart' as http;
 
 class VoicesClientGoogle extends BaseClient {
   VoicesClientGoogle({
-    required http.Client client,
-    required AuthenticationHeaderGoogle header,
+    required super.client,
+    required AuthenticationHeaderGoogle super.header,
     bool useConfigRateLimiter = true,
   }) : super(
-          client: client,
-          header: header,
           rateLimiter: useConfigRateLimiter && ConfigGoogle.enableRateLimiter
               ? HttpRateLimiter(
                   minInterval: Duration(

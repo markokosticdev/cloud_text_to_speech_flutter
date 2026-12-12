@@ -4,21 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _TestSsmlProcessor extends SsmlBase<String, SsmlOptions> {
   _TestSsmlProcessor({
-    String? ssml,
-    List<String>? ssmlChunks,
-    String? voiceId,
-    String? voice,
-    bool validateEnabled = true,
-    required SsmlOptions options,
+    super.ssml,
+    super.ssmlChunks,
+    super.voiceId,
+    super.voice,
+    super.validateEnabled,
+    required super.options,
   }) : super(
-          ssml: ssml,
-          ssmlChunks: ssmlChunks,
           rate: '1.0',
           pitch: '0',
-          voiceId: voiceId,
-          voice: voice,
-          options: options,
-          validateEnabled: validateEnabled,
         );
 
   @override

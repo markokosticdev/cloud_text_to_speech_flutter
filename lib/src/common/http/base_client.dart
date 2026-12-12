@@ -8,15 +8,13 @@ import 'package:http/retry.dart';
 abstract class BaseClient extends http.BaseClient {
   BaseClient({
     required http.Client client,
-    BaseHeader? header,
+    this._header,
     int retries = 3,
     Duration retryDelay = const Duration(milliseconds: 200),
-    HttpRateLimiter? rateLimiter,
+    this._rateLimiter,
     List<RequestInterceptor>? interceptors,
   })
-      : _header = header,
-        _rateLimiter = rateLimiter,
-        _interceptor = HttpInterceptors.compose(interceptors ?? const []),
+      : _interceptor = HttpInterceptors.compose(interceptors ?? const []),
         _client = RetryClient(
           client,
           retries: retries,

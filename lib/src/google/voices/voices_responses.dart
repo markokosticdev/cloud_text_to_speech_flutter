@@ -2,8 +2,7 @@ import 'package:cloud_text_to_speech/src/common/http/base_response.dart';
 import 'package:cloud_text_to_speech/src/google/voices/voice_model.dart';
 
 class VoicesResponseGoogle extends BaseResponse {
-  VoicesResponseGoogle({required int code, required String reason})
-      : super(code: code, reason: reason);
+  VoicesResponseGoogle({required super.code, required super.reason});
 }
 
 class VoicesSuccessGoogle extends VoicesResponseGoogle {
@@ -45,6 +44,5 @@ class VoicesFailedBadGateWayGoogle extends VoicesResponseGoogle {
 }
 
 class VoicesFailedUnknownErrorGoogle extends VoicesResponseGoogle {
-  VoicesFailedUnknownErrorGoogle({required int code, required String reason})
-      : super(code: code, reason: reason);
+  VoicesFailedUnknownErrorGoogle({required super.code, required super.reason});
 }

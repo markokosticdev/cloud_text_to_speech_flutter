@@ -12,8 +12,7 @@ class SsmlSplitter {
     SsmlRootTemplateMapper rootTemplate,
     SsmlOptions options,
   ) {
-    final rootTemplateMinimized =
-        (String value) => SsmlMinimizer.minimize(rootTemplate(value));
+    String rootTemplateMinimized(String value) => SsmlMinimizer.minimize(rootTemplate(value));
     final rootTemplateLength = rootTemplateMinimized('').length;
     final adjustedSplitLimit = options.splitLimit - rootTemplateLength;
     const minimumContentLength = 50;

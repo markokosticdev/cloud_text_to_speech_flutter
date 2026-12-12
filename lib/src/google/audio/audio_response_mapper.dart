@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:cloud_text_to_speech/src/common/http/base_response.dart';
 import 'package:cloud_text_to_speech/src/common/http/base_response_mapper.dart';
@@ -11,8 +10,8 @@ class AudioResponseMapperGoogle extends BaseResponseMapper {
   BaseResponse map(http.Response response) {
     switch (response.statusCode) {
       case 200:
-        final Map<String, dynamic> json = jsonDecode(response.body);
-        final Uint8List bodyBytes = base64.decode(json['audioContent']);
+        final json = jsonDecode(response.body) as Map<String, dynamic>;
+        final bodyBytes = base64.decode(json['audioContent'] as String);
         return AudioSuccessGoogle(audio: bodyBytes);
       case 400:
         return AudioFailedBadRequestGoogle(reasonPhrase: response.reasonPhrase);

@@ -47,7 +47,7 @@ class Helpers {
       } else {
         return document.toXmlString(pretty: false);
       }
-    } catch (_) {
+    } on Object {
       return '';
     }
   }
@@ -58,7 +58,7 @@ class Helpers {
       var element = node as XmlElement;
       final elementName = element.name.toString();
 
-      for (var child in List.from(element.children)) {
+      for (final child in List<XmlNode>.from(element.children)) {
         _sanitizeNode(child, allowedElements);
       }
 
@@ -168,7 +168,7 @@ class Helpers {
   static List<T> sortVoices<T extends VoiceUniversal>(List<T> voices) {
     List<T> validVoices = voices.where((voice) {
       if (voice.locale.name == null || voice.locale.name!.isEmpty) {
-        Log.d("Invalid voice data, removing from sort: ${voice}");
+        Log.d("Invalid voice data, removing from sort: $voice");
         return false;
       }
       return true;

@@ -7,34 +7,35 @@ const int microsoftSsmlSplitLimit = 10000;
 
 class SsmlMicrosoft extends SsmlBase<VoiceMicrosoft, SsmlOptions> {
   SsmlMicrosoft({
+    @Deprecated(
+      'Use ssml. This parameter is SSML markup, while request text is plain text.',
+    )
     String? text,
     String? ssml,
-    List<String>? ssmlChunks,
-    required String rate,
-    required String pitch,
-    required VoiceMicrosoft voice,
+    super.ssmlChunks,
+    required super.rate,
+    required super.pitch,
+    required VoiceMicrosoft super.voice,
     SsmlOptions? options,
-    bool validateEnabled = true,
-    SsmlValidationMode validationMode = SsmlValidationMode.warn,
+    super.validateEnabled,
+    super.validationMode = SsmlValidationMode.warn,
   }) : super(
           ssml: ssml ?? text,
-          ssmlChunks: ssmlChunks,
-          rate: rate,
-          pitch: pitch,
-          voice: voice,
           options: options ??
               SsmlOptions(
                 defaults: const SsmlOptionsDefaults(
                     splitLimit: microsoftSsmlSplitLimit),
               ),
-          validateEnabled: validateEnabled,
-          validationMode: validationMode,
         );
 
+  @Deprecated('Use processedSsmlChunks(). rawSsml skips sanitizing and splitting.')
   String get rawSsml {
     return ssmlRootTemplate(ssml ?? '');
   }
 
+  @Deprecated(
+    'Use processedSsmlChunks(). This getter returns one chunk and throws when the input splits.',
+  )
   String get sanitizedSsml {
     final chunks = processedSsmlChunks();
     if (chunks.isEmpty) return ssmlRootTemplate('');

@@ -8,20 +8,30 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'voice_model.g.dart';
 
+// Fields repeat VoiceUniversal so JsonKey can map this provider's JSON.
+// ignore_for_file: overridden_fields
+
 @JsonSerializable(createToJson: false)
 class VoiceAmazon extends VoiceUniversal {
+  @override
   @JsonKey(includeToJson: false)
   String provider;
+  @override
   @JsonKey(name: "SupportedEngines", fromJson: _toEngines, includeToJson: false)
   List<String> engines;
+  @override
   @JsonKey(name: "Id", includeToJson: false)
   String code;
+  @override
   @JsonKey(name: "Id", includeToJson: false)
   String name;
+  @override
   @JsonKey(name: "Name", includeToJson: false)
   String nativeName;
+  @override
   @JsonKey(name: "Gender", includeToJson: false)
   String gender;
+  @override
   @JsonKey(name: "LanguageCode", fromJson: _toLocale, includeToJson: false)
   VoiceLocale locale;
 

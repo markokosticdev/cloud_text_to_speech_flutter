@@ -7,15 +7,12 @@ import '../common/config.dart';
 
 class AudioClientAmazon extends BaseClient {
   AudioClientAmazon({
-    required http.Client client,
+    required super.client,
     bool useConfigRateLimiter = true,
-    int retries = 3,
-    Duration retryDelay = const Duration(milliseconds: 200),
+    super.retries,
+    super.retryDelay,
     this.algorithmGate,
   }) : super(
-          client: client,
-          retries: retries,
-          retryDelay: retryDelay,
           rateLimiter: useConfigRateLimiter && ConfigAmazon.enableRateLimiter
               ? HttpRateLimiter(
                   minInterval: Duration(

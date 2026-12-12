@@ -4,19 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _TestTextProcessor extends TextBase<String, TextOptions> {
   _TestTextProcessor({
-    String? text,
-    List<String>? textChunks,
-    String? voiceId,
-    String? voice,
-    required TextOptions options,
+    super.text,
+    super.textChunks,
+    super.voiceId,
+    super.voice,
+    required super.options,
   }) : super(
-          text: text,
-          textChunks: textChunks,
           rate: '1.0',
           pitch: '0',
-          voiceId: voiceId,
-          voice: voice,
-          options: options,
         );
 
   @override

@@ -6,18 +6,13 @@ const int microsoftTextSplitLimit = 10000;
 
 class TextMicrosoft extends TextBase<VoiceMicrosoft, TextOptions> {
   TextMicrosoft({
-    String? text,
-    List<String>? textChunks,
-    required String rate,
-    required String pitch,
-    required VoiceMicrosoft voice,
+    super.text,
+    super.textChunks,
+    required super.rate,
+    required super.pitch,
+    required VoiceMicrosoft super.voice,
     TextOptions? options,
   }) : super(
-          text: text,
-          textChunks: textChunks,
-          rate: rate,
-          pitch: pitch,
-          voice: voice,
           options: options ??
               TextOptions(
                 defaults: const TextOptionsDefaults(

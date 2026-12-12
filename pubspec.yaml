@@ -4,24 +4,25 @@ version: 2.3.2
 repository: https://github.com/markokosticdev/cloud_text_to_speech_flutter
 
 environment:
-  sdk: '>=3.0.3 <4.0.0'
-  flutter: ">=1.17.0"
+  sdk: '>=3.13.7 <4.0.0'
+  flutter: '>=3.47.9'
 
 dependencies:
   flutter:
     sdk: flutter
-  http:
-  json_annotation: ^4.8.1
-  build_runner: ^2.4.6
+  # sigv4 5.0.0 requires http 0.13. http 1.x lands with the signer replacement.
+  http: ^0.13.6
+  json_annotation: ^4.12.0
   locale_names: ^1.1.1
-  xml: ^6.3.0
+  xml: '>=7.1.0 <7.2.0'
   sigv4: ^5.0.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^2.0.0
-  json_serializable: ^6.7.1
+  flutter_lints: ^6.0.0
+  json_serializable: ^6.15.2
+  build_runner: ^2.17.1
 
 topics:
   - tts

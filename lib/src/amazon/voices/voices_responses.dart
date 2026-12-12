@@ -2,8 +2,7 @@ import 'package:cloud_text_to_speech/src/amazon/voices/voice_model.dart';
 import 'package:cloud_text_to_speech/src/common/http/base_response.dart';
 
 class VoicesResponseAmazon extends BaseResponse {
-  VoicesResponseAmazon({required int code, required String reason})
-      : super(code: code, reason: reason);
+  VoicesResponseAmazon({required super.code, required super.reason});
 }
 
 class VoicesSuccessAmazon extends VoicesResponseAmazon {
@@ -45,6 +44,5 @@ class VoicesFailedBadGateWayAmazon extends VoicesResponseAmazon {
 }
 
 class VoicesFailedUnknownErrorAmazon extends VoicesResponseAmazon {
-  VoicesFailedUnknownErrorAmazon({required int code, required String reason})
-      : super(code: code, reason: reason);
+  VoicesFailedUnknownErrorAmazon({required super.code, required super.reason});
 }

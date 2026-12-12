@@ -99,21 +99,19 @@ class TtsError implements Exception {
 }
 
 class TtsAuthenticationError extends TtsError {
-  TtsAuthenticationError(String message, {String? provider})
+  TtsAuthenticationError(String message, {super.provider})
       : super(
           message,
           TtsErrorCode.unauthorized,
-          provider: provider,
           retryable: false,
         );
 }
 
 class TtsRateLimitError extends TtsError {
-  TtsRateLimitError(String message, {String? provider, int? retryAfter})
+  TtsRateLimitError(String message, {super.provider, int? retryAfter})
       : super(
           message,
           TtsErrorCode.rateLimitExceeded,
-          provider: provider,
           retryable: true,
           context: TtsErrorContext(provider: provider, retryAfter: retryAfter),
         );
@@ -123,11 +121,10 @@ class TtsValidationError extends TtsError {
   TtsValidationError(
     String message, {
     List<String> validationErrors = const [],
-    String? provider,
+    super.provider,
   }) : super(
           message,
           TtsErrorCode.validationError,
-          provider: provider,
           retryable: false,
           context: TtsErrorContext(
             provider: provider,

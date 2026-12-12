@@ -22,16 +22,12 @@ class _SequenceClient extends http.BaseClient {
 
 class _ProbeClient extends BaseClient {
   _ProbeClient({
-    required http.Client client,
-    HttpRateLimiter? rateLimiter,
-    List<void Function(http.BaseRequest request)>? interceptors,
-    int retries = 3,
+    required super.client,
+    super.rateLimiter,
+    super.interceptors,
+    super.retries,
   }) : super(
-          client: client,
-          rateLimiter: rateLimiter,
-          interceptors: interceptors,
           retryDelay: Duration.zero,
-          retries: retries,
         );
 
   @override
