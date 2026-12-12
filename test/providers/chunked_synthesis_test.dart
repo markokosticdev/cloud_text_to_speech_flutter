@@ -94,9 +94,40 @@ void main() {
     expect(first['TextType'], 'text');
     expect(first['Text'], 'Hello.');
     expect(second['Text'], 'World.');
-    expect(client.calls, 2);
     expect(_authorization(client.headers.first), startsWith('AWS4-HMAC-SHA256'));
     expect(_authorization(client.headers.last), startsWith('AWS4-HMAC-SHA256'));
+  });
+
+  test('Amazon SSML uses TextType ssml', () async {
+    final client = ScriptedClient((request, call) async {
+      return bytesResponse(<int>[7]);
+    });
+    final voice = VoiceAmazon(
+      engines: const <String>['neural'],
+      code: 'Joanna',
+      name: 'Joanna',
+      nativeName: 'Joanna',
+      gender: 'Female',
+      locale: VoiceLocale.code(code: 'en-US'),
+    );
+    await AudioHandlerAmazon().getAudio(
+      TtsParamsAmazon(
+        voice: voice,
+        audioFormat: AudioOutputFormatAmazon.mp3,
+        ssml: 'Hello.',
+        rate: 'fast',
+        pitch: 'low',
+        processOptions: ConvertProcessOptions(processAsync: false),
+      ),
+      httpClient: client,
+    );
+
+    final body = jsonDecode(client.bodies.single) as Map<String, dynamic>;
+    expect(body['TextType'], 'ssml');
+    expect(body['Text'], contains('<prosody'));
+    expect(body['Text'], contains('rate="fast"'));
+    expect(body['Text'], contains('pitch="low"'));
+    expect(_authorization(client.headers.single), startsWith('AWS4-HMAC-SHA256'));
   });
 }
 

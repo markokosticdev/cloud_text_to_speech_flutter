@@ -3,6 +3,7 @@ import 'package:cloud_text_to_speech/src/common/convert/process_options.dart';
 import 'package:cloud_text_to_speech/src/google/audio/audio_output_format.dart';
 import 'package:cloud_text_to_speech/src/microsoft/audio/audio_output_format.dart';
 import 'package:cloud_text_to_speech/src/universal/audio/audio_output_format.dart';
+import 'package:cloud_text_to_speech/src/universal/audio/audio_output_format_mapper.dart';
 import 'package:cloud_text_to_speech/src/universal/audio/audio_output_stream_format.dart';
 import 'package:cloud_text_to_speech/src/common/locale/locale_model.dart';
 import 'package:cloud_text_to_speech/src/universal/tts/tts_params.dart';
@@ -68,5 +69,21 @@ void main() {
       expect(a.processOptions.processAsync, false);
       expect(a.processOptions.processLimit, 2);
     });
+
+    test('a custom mapper replaces the default provider format', () {
+      const mapper = AudioOutputFormatMapperUniversal(
+        amazon: _customAmazonFormat,
+      );
+      expect(
+        mapper.toAmazon(AudioOutputFormatUniversal.mp3_128k),
+        'custom-mp3',
+      );
+      expect(
+        () => AudioOutputFormatMapper.toAmazon('not-a-format'),
+        throwsUnsupportedError,
+      );
+    });
   });
 }
+
+String _customAmazonFormat(String universalFormat) => 'custom-mp3';

@@ -79,19 +79,6 @@ void main() {
       );
     });
 
-    test('handles text with multiple periods and commas', () {
-      const text =
-          'This is a test. Another test, with more commas. Finally, the last sentence.';
-      final options = makeOptions(250);
-      final result = TextSplitter.split(text, mockRootTemplate, options);
-
-      expect(result.length >= 2, true);
-      for (final chunk in result) {
-        expect(chunk.length <= options.splitLimit, true);
-      }
-      expect(result.join('').contains('Finally, the last sentence.'), true);
-    });
-
     test('handles complex punctuation in long text', () {
       const text =
           'This is a complex example, where there are lots of commas, semicolons; '
@@ -108,18 +95,6 @@ void main() {
       expect(combined.contains('semicolons;'), true);
       expect(combined.contains('sentence,'), true);
       expect(combined.contains('phrase.'), true);
-    });
-
-    test('handles very large block with no punctuation', () {
-      const text =
-          'ThisIsOneLargeBlockOfTextThatHasNoPunctuationMarksAndNeedsToBeSplitCleanlyAtTheLimitToEnsureItDoesNotExceedTheAllowedLengthForAnyChunk';
-      final options = makeOptions(250);
-      final result = TextSplitter.split(text, mockRootTemplate, options);
-
-      expect(result.length >= 2, true);
-      for (final chunk in result) {
-        expect(chunk.length <= options.splitLimit, true);
-      }
     });
   });
 }

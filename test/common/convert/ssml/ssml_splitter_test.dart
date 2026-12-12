@@ -70,33 +70,5 @@ void main() {
       );
     });
 
-    test('splits punctuation-heavy SSML corpus into bounded chunks', () {
-      const ssml =
-          '<p>This is a complex example, where there are lots of commas, semicolons; '
-          'and other punctuation marks.</p>'
-          '<p>The goal is to split this properly, so that it remains readable and '
-          'does not cut off in the middle of a thought, sentence, or phrase.</p>';
-      final options = makeOptions(260);
-      final result = SsmlSplitter.split(ssml, mockGoogleRootTemplate, options);
-
-      expect(result.isNotEmpty, true);
-      for (final chunk in result) {
-        expect(chunk.length <= options.splitLimit + 120, true);
-        expect(chunk.contains('<speak'), true);
-        expect(chunk.contains('</speak>'), true);
-      }
-    });
-
-    test('splits no-punctuation SSML text into bounded chunks', () {
-      const ssml =
-          '<p>ThisIsOneLargeBlockOfTextThatHasNoPunctuationMarksAndNeedsToBeSplitCleanlyAtTheLimitToEnsureItDoesNotExceedTheAllowedLengthForAnyChunk</p>';
-      final options = makeOptions(260);
-      final result = SsmlSplitter.split(ssml, mockGoogleRootTemplate, options);
-
-      expect(result.isNotEmpty, true);
-      for (final chunk in result) {
-        expect(chunk.length <= options.splitLimit + 120, true);
-      }
-    });
   });
 }

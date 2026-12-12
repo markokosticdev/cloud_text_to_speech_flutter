@@ -65,4 +65,20 @@ void main() {
       throwsA(isA<TtsError>()),
     );
   });
+
+  test('a failed chunk is not returned as partial audio', () async {
+    final results = await AudioBatchHandler.handleSync<int>(
+      <String>['ok', 'bad'],
+      (batch) async {
+        if (batch == 'bad') throw StateError('nope');
+        return 7;
+      },
+      const ProcessingOptions(throwOnFirstError: false),
+    );
+    expect(results, <int?>[7, null]);
+    expect(
+      () => requireChunkResults<int>(results, 'google'),
+      throwsA(isA<TtsError>()),
+    );
+  });
 }

@@ -37,4 +37,23 @@ void main() {
     expect(VoicesHandlerGoogle.getCacheStats().entries, 1);
     expect(VoicesHandlerGoogle.getCacheStats().hitRate, greaterThan(0));
   });
+
+  test('clearCache makes the next voice list hit HTTP', () async {
+    final client = ScriptedClient((request, call) async {
+      return http.StreamedResponse(
+        Stream<List<int>>.value(utf8.encode(payload)),
+        200,
+        headers: <String, String>{'content-type': 'application/json'},
+      );
+    });
+    final handler = VoicesHandlerGoogle();
+
+    await handler.getVoices(auth, httpClient: client);
+    VoicesHandlerGoogle.clearCache();
+    final again = await handler.getVoices(auth, httpClient: client);
+
+    expect(client.calls, 2);
+    expect(again.voices.single.code, 'en-US-Standard-A');
+    expect(VoicesHandlerGoogle.getCacheStats().entries, 1);
+  });
 }
