@@ -1,12 +1,24 @@
+import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_base.dart';
+import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_options.dart';
 import 'package:cloud_text_to_speech/src/common/utils/helpers.dart';
 import 'package:cloud_text_to_speech/src/microsoft/voices/voice_model.dart';
 
-class SsmlMicrosoft {
+class SsmlMicrosoft extends SsmlBase<VoiceMicrosoft, SsmlOptions> {
   SsmlMicrosoft(
       {required this.text,
       required this.rate,
       required this.pitch,
-      required this.voice});
+      required this.voice})
+      : super(
+          ssml: text,
+          rate: rate,
+          pitch: pitch,
+          voice: voice,
+          options: SsmlOptions(
+            defaults: const SsmlOptionsDefaults(splitLimit: 1000000),
+          ),
+          validateEnabled: false,
+        );
 
   final String text;
   final String rate;
@@ -14,14 +26,16 @@ class SsmlMicrosoft {
   final VoiceMicrosoft voice;
 
   String get rawSsml {
-    return ssmlRoot(text);
+    return ssmlRootTemplate(text);
   }
 
   String get sanitizedSsml {
-    return ssmlRoot(sanitizeSsml(text));
+    final chunks = processedSsmlChunks();
+    return chunks.isEmpty ? ssmlRootTemplate('') : chunks.first;
   }
 
-  String ssmlRoot(String ssml) {
+  @override
+  String ssmlRootTemplate(String ssml) {
     String ssmlWithRoot = '<speak version="1.0" '
         'xmlns="http://www.w3.org/2001/10/synthesis" '
         'xml:lang="${voice.locale.code}">'
@@ -36,26 +50,27 @@ class SsmlMicrosoft {
         RegExp(r'\s*(<[^>]+>)\s*'), (match) => '${match.group(1)}');
   }
 
-  String sanitizeSsml(String ssml) {
-    Map<String, List<String>> allowedElements = {
-      'audio': ['src'],
-      'bookmark': ['mark'],
-      'break': ['time', 'strength'],
-      'emphasis': ['level'],
-      'lang': ['xml:lang'],
-      'lexicon': ['uri'],
-      'math': ['xmlns'],
-      'mstts:audioduration': ['value'],
-      'mstts:express-as': ['style', 'styledegree', 'role'],
-      'mstts:silence': ['type', 'value'],
-      'mstts:viseme': ['type'],
-      'p': [],
-      'phoneme': ['alphabet', 'ph'],
-      's': [],
-      'say-as': ['interpret-as', 'format', 'detail'],
-      'sub': ['alias'],
-    };
+  @override
+  Map<String, List<String>> get allowedElements => const {
+        'audio': ['src'],
+        'bookmark': ['mark'],
+        'break': ['time', 'strength'],
+        'emphasis': ['level'],
+        'lang': ['xml:lang'],
+        'lexicon': ['uri'],
+        'math': ['xmlns'],
+        'mstts:audioduration': ['value'],
+        'mstts:express-as': ['style', 'styledegree', 'role'],
+        'mstts:silence': ['type', 'value'],
+        'mstts:viseme': ['type'],
+        'p': [],
+        'phoneme': ['alphabet', 'ph'],
+        's': [],
+        'say-as': ['interpret-as', 'format', 'detail'],
+        'sub': ['alias'],
+      };
 
+  String sanitizeSsml(String ssml) {
     return Helpers.sanitizeSsml(ssml, allowedElements);
   }
 }

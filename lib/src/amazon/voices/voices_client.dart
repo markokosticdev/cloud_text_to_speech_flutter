@@ -1,12 +1,20 @@
 import 'package:cloud_text_to_speech/src/amazon/common/config.dart';
 import 'package:cloud_text_to_speech/src/common/http/base_client.dart';
+import 'package:cloud_text_to_speech/src/common/http/http_rate_limiter.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/retry.dart';
 import 'package:sigv4/sigv4.dart';
 
 class VoicesClientAmazon extends BaseClient {
   VoicesClientAmazon({required http.Client client})
-      : super(client: RetryClient(client));
+      : super(
+          client: client,
+          rateLimiter: ConfigAmazon.enableRateLimiter
+              ? HttpRateLimiter(
+                  minInterval:
+                      Duration(milliseconds: ConfigAmazon.minRequestIntervalMs),
+                )
+              : null,
+        );
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) {
@@ -27,6 +35,6 @@ class VoicesClientAmazon extends BaseClient {
 
     request.headers.addAll(headers);
 
-    return client.send(request);
+    return sendWithReliability(request);
   }
 }

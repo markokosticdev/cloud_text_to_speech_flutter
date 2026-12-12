@@ -10,21 +10,45 @@ class Helpers {
 
   static String sanitizeSsml(
       String ssml, Map<String, List<String>> allowedElements) {
+    final needsAmazonNs =
+        ssml.contains('amazon:') && !ssml.contains('xmlns:amazon=');
+    final needsMsttsNs =
+        ssml.contains('mstts:') && !ssml.contains('xmlns:mstts=');
+
     if (!ssml.trim().startsWith("<speak")) {
-      ssml = "<speak>" + ssml + "</speak>";
+      final namespaces = <String>[
+        if (needsAmazonNs) 'xmlns:amazon="http://amazon.com/speech"',
+        if (needsMsttsNs) 'xmlns:mstts="http://www.w3.org/2001/mstts"',
+      ].join(' ');
+      ssml = namespaces.isEmpty
+          ? "<speak>$ssml</speak>"
+          : "<speak $namespaces>$ssml</speak>";
+    } else if (needsAmazonNs || needsMsttsNs) {
+      ssml = ssml.replaceFirstMapped(RegExp(r'<speak([^>]*)>'), (match) {
+        final existing = match.group(1) ?? '';
+        final missing = <String>[
+          if (needsAmazonNs) 'xmlns:amazon="http://amazon.com/speech"',
+          if (needsMsttsNs) 'xmlns:mstts="http://www.w3.org/2001/mstts"',
+        ].join(' ');
+        return '<speak$existing ${missing.trim()}>';
+      });
     }
 
-    var document = XmlDocument.parse(ssml);
-    var rootElement = document.rootElement;
+    try {
+      var document = XmlDocument.parse(ssml);
+      var rootElement = document.rootElement;
 
-    _sanitizeNode(rootElement, allowedElements);
+      _sanitizeNode(rootElement, allowedElements);
 
-    if (!allowedElements.containsKey('speak')) {
-      return rootElement.children
-          .map((child) => child.toXmlString(pretty: false))
-          .join();
-    } else {
-      return document.toXmlString(pretty: false);
+      if (!allowedElements.containsKey('speak')) {
+        return rootElement.children
+            .map((child) => child.toXmlString(pretty: false))
+            .join();
+      } else {
+        return document.toXmlString(pretty: false);
+      }
+    } catch (_) {
+      return '';
     }
   }
 
@@ -32,12 +56,14 @@ class Helpers {
       XmlNode node, Map<String, List<String>> allowedElements) {
     if (node.nodeType == XmlNodeType.ELEMENT) {
       var element = node as XmlElement;
+      final elementName = element.name.toString();
 
       for (var child in List.from(element.children)) {
         _sanitizeNode(child, allowedElements);
       }
 
-      if (!allowedElements.containsKey(element.name.local)) {
+      if (!allowedElements.containsKey(elementName) &&
+          !allowedElements.containsKey(element.name.local)) {
         XmlNode parent = element.parent!;
         List<XmlNode> children =
             element.children.map((node) => node.copy()).toList();
@@ -45,9 +71,12 @@ class Helpers {
         parent.children.removeAt(elementIndex);
         parent.children.insertAll(elementIndex, children);
       } else {
-        var allowedAttributes = allowedElements[element.name.local] ?? [];
+        var allowedAttributes =
+            allowedElements[elementName] ?? allowedElements[element.name.local] ?? [];
         for (var attribute in element.attributes.toList()) {
-          if (!allowedAttributes.contains(attribute.name.local)) {
+          final attrName = attribute.name.toString();
+          if (!allowedAttributes.contains(attrName) &&
+              !allowedAttributes.contains(attribute.name.local)) {
             element.attributes.remove(attribute);
           }
         }

@@ -25,7 +25,13 @@ class TtsMicrosoft {
   ///
   static void init(
           {required InitParamsMicrosoft params, bool withLogs = true}) =>
-      _init(params.subscriptionKey, params.region, withLogs);
+      _init(
+        params.subscriptionKey,
+        params.region,
+        params.enableRateLimiter,
+        params.minRequestIntervalMs,
+        withLogs,
+      );
 
   ///Get voices
   ///
@@ -58,10 +64,20 @@ class TtsMicrosoft {
     return repo.convertTts(ttsParams);
   }
 
-  static void _init(String subscriptionKey, String region,
-      [bool withLogs = true]) {
+  static void _init(
+    String subscriptionKey,
+    String region,
+    bool enableRateLimiter,
+    int minRequestIntervalMs, [
+    bool withLogs = true,
+  ]) {
     if (!_initDone) {
-      ConfigMicrosoft.init(subscriptionKey: subscriptionKey, region: region);
+      ConfigMicrosoft.init(
+        subscriptionKey: subscriptionKey,
+        region: region,
+        enableRateLimiter: enableRateLimiter,
+        minRequestIntervalMs: minRequestIntervalMs,
+      );
       _initRepository();
       _initLogs(withLogs);
       _initDone = true;

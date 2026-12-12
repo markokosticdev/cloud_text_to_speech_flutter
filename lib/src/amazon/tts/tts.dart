@@ -24,7 +24,14 @@ class TtsAmazon {
   /// **withLogs** : (optional) enable logs. *true* by default
   ///
   static void init({required InitParamsAmazon params, bool withLogs = true}) =>
-      _init(params.keyId, params.accessKey, params.region, withLogs);
+      _init(
+        params.keyId,
+        params.accessKey,
+        params.region,
+        params.enableRateLimiter,
+        params.minRequestIntervalMs,
+        withLogs,
+      );
 
   ///Get voices
   ///
@@ -57,10 +64,22 @@ class TtsAmazon {
     return repo.convertTts(ttsParams);
   }
 
-  static void _init(String keyId, String accessKey, String region,
-      [bool withLogs = true]) {
+  static void _init(
+    String keyId,
+    String accessKey,
+    String region,
+    bool enableRateLimiter,
+    int minRequestIntervalMs, [
+    bool withLogs = true,
+  ]) {
     if (!_initDone) {
-      ConfigAmazon.init(keyId: keyId, accessKey: accessKey, region: region);
+      ConfigAmazon.init(
+        keyId: keyId,
+        accessKey: accessKey,
+        region: region,
+        enableRateLimiter: enableRateLimiter,
+        minRequestIntervalMs: minRequestIntervalMs,
+      );
       _initRepository();
       _initLogs(withLogs);
       _initDone = true;

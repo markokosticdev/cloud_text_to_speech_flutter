@@ -3,16 +3,22 @@ class ConfigAmazon {
   static late final String _keyId;
   static late final String _accessKey;
   static late final String _region;
+  static bool _enableRateLimiter = true;
+  static int _minRequestIntervalMs = 100;
 
   ConfigAmazon._();
 
   static void init(
       {required String keyId,
       required String accessKey,
-      required String region}) {
+      required String region,
+      bool enableRateLimiter = true,
+      int minRequestIntervalMs = 100}) {
     _keyId = keyId;
     _accessKey = accessKey;
     _region = region;
+    _enableRateLimiter = enableRateLimiter;
+    _minRequestIntervalMs = minRequestIntervalMs;
   }
 
   static String get keyId {
@@ -35,4 +41,8 @@ class ConfigAmazon {
     }
     return ConfigAmazon._region;
   }
+
+  static bool get enableRateLimiter => _enableRateLimiter;
+
+  static int get minRequestIntervalMs => _minRequestIntervalMs;
 }
