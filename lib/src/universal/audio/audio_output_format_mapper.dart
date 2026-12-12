@@ -4,6 +4,38 @@ import 'package:cloud_text_to_speech/src/microsoft/audio/audio_output_format.dar
 
 import 'audio_output_format.dart';
 
+typedef AudioFormatMapper = String Function(String universalFormat);
+
+class AudioOutputFormatMapperUniversal {
+  const AudioOutputFormatMapperUniversal({
+    this.google,
+    this.microsoft,
+    this.amazon,
+  });
+
+  final AudioFormatMapper? google;
+  final AudioFormatMapper? microsoft;
+  final AudioFormatMapper? amazon;
+
+  String toGoogle(String universalFormat) {
+    final custom = google;
+    if (custom != null) return custom(universalFormat);
+    return AudioOutputFormatMapper.toGoogle(universalFormat);
+  }
+
+  String toMicrosoft(String universalFormat) {
+    final custom = microsoft;
+    if (custom != null) return custom(universalFormat);
+    return AudioOutputFormatMapper.toMicrosoft(universalFormat);
+  }
+
+  String toAmazon(String universalFormat) {
+    final custom = amazon;
+    if (custom != null) return custom(universalFormat);
+    return AudioOutputFormatMapper.toAmazon(universalFormat);
+  }
+}
+
 class AudioOutputFormatMapper {
   static String toGoogle(String universalFormat) {
     switch (universalFormat) {
@@ -15,14 +47,10 @@ class AudioOutputFormatMapper {
       case AudioOutputFormatUniversal.mp3_64k:
       case AudioOutputFormatUniversal.mp3_128k:
         return AudioOutputFormatGoogle.mp3;
-      // case AudioOutputFormatUniversal.oggVorbis:
-      //   return AudioOutputFormatGoogle.oggOpus;  // Assuming OGG_OPUS is close to Ogg Vorbis
       case AudioOutputFormatUniversal.mulaw:
         return AudioOutputFormatGoogle.mulaw;
-      // case AudioOutputFormatUniversal.alaw:
-      //   return AudioOutputFormatGoogle.aLaw;
       default:
-        throw UnsupportedError("Format $universalFormat is not supported");
+        throw UnsupportedError('Format $universalFormat is not supported');
     }
   }
 
@@ -40,14 +68,10 @@ class AudioOutputFormatMapper {
         return AudioOutputFormatMicrosoft.audio16Khz64kBitrateMonoMp3;
       case AudioOutputFormatUniversal.mp3_128k:
         return AudioOutputFormatMicrosoft.audio16Khz128kBitrateMonoMp3;
-      // case AudioOutputFormatUniversal.oggVorbis:
-      //   return null;  // Microsoft does not support Ogg Vorbis
       case AudioOutputFormatUniversal.mulaw:
         return AudioOutputFormatMicrosoft.raw8Khz8BitMonoMulaw;
-      // case AudioOutputFormatUniversal.alaw:
-      //   return AudioOutputFormatMicrosoft.raw8Khz8BitMonoAlaw;
       default:
-        throw UnsupportedError("Format $universalFormat is not supported");
+        throw UnsupportedError('Format $universalFormat is not supported');
     }
   }
 
@@ -61,13 +85,8 @@ class AudioOutputFormatMapper {
       case AudioOutputFormatUniversal.mp3_64k:
       case AudioOutputFormatUniversal.mp3_128k:
         return AudioOutputFormatAmazon.mp3;
-      // case AudioOutputFormatUniversal.oggVorbis:
-      //   return AudioOutputFormatAmazon.oggVorbis;
-      // case AudioOutputFormatUniversal.mulaw:
-      // case AudioOutputFormatUniversal.alaw:
-      //   return null;  // Amazon does not support mu-law and A-law
       default:
-        throw UnsupportedError("Format $universalFormat is not supported");
+        throw UnsupportedError('Format $universalFormat is not supported');
     }
   }
 }

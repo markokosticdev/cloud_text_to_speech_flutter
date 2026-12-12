@@ -3,6 +3,9 @@ import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_options.
 import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_splitter.dart';
 import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_validator.dart';
 import 'package:cloud_text_to_speech/src/common/utils/helpers.dart';
+import 'package:cloud_text_to_speech/src/common/utils/log.dart';
+
+enum SsmlValidationMode { strict, warn, silent }
 
 abstract class SsmlBase<V, O extends SsmlOptions> {
   SsmlBase({
@@ -14,6 +17,7 @@ abstract class SsmlBase<V, O extends SsmlOptions> {
     this.voiceId,
     required this.options,
     this.validateEnabled = true,
+    this.validationMode = SsmlValidationMode.strict,
     this.validateAttributes = false,
     this.validateAttributeValues = false,
     this.allowUnknownElements = false,
@@ -41,6 +45,7 @@ abstract class SsmlBase<V, O extends SsmlOptions> {
   final String? voiceId;
   final O options;
   final bool validateEnabled;
+  final SsmlValidationMode validationMode;
   final bool validateAttributes;
   final bool validateAttributeValues;
   final bool allowUnknownElements;
@@ -69,21 +74,7 @@ abstract class SsmlBase<V, O extends SsmlOptions> {
       return ssmlChunks!.map(_processSingleSsmlChunk).toList(growable: false);
     }
 
-    if (validateEnabled) {
-      final result = SsmlValidator.validate(
-        ssml!,
-        allowedElements,
-        validateAttributes: validateAttributes,
-        validateAttributeValues: validateAttributeValues,
-        allowUnknownElements: allowUnknownElements,
-        maxDepth: maxDepth,
-      );
-      if (!result.isValid) {
-        throw Exception(
-          'SSML validation failed: ${result.errors.map((e) => e.message).join(', ')}',
-        );
-      }
-    }
+    _applyValidation(ssml!);
 
     final sanitized = Helpers.sanitizeSsml(ssml!, allowedElements);
     final minimized = SsmlMinimizer.minimize(sanitized);
@@ -95,24 +86,40 @@ abstract class SsmlBase<V, O extends SsmlOptions> {
   }
 
   String _processSingleSsmlChunk(String chunk) {
-    if (validateEnabled) {
-      final result = SsmlValidator.validate(
-        chunk,
-        allowedElements,
-        validateAttributes: validateAttributes,
-        validateAttributeValues: validateAttributeValues,
-        allowUnknownElements: allowUnknownElements,
-        maxDepth: maxDepth,
-      );
-      if (!result.isValid) {
-        throw Exception(
-          'SSML validation failed: ${result.errors.map((e) => e.message).join(', ')}',
-        );
-      }
-    }
+    _applyValidation(chunk);
 
     final sanitized = Helpers.sanitizeSsml(chunk, allowedElements);
     final minimized = SsmlMinimizer.minimize(sanitized);
     return ssmlRootTemplate(minimized);
+  }
+
+  void _applyValidation(String content) {
+    if (!validateEnabled) return;
+    final result = SsmlValidator.validate(
+      content,
+      allowedElements,
+      validateAttributes: validateAttributes,
+      validateAttributeValues: validateAttributeValues,
+      allowUnknownElements: allowUnknownElements,
+      maxDepth: maxDepth,
+    );
+    if (result.warnings.isNotEmpty &&
+        validationMode != SsmlValidationMode.silent) {
+      Log.d(
+        result.warnings.map((issue) => issue.message).join(', '),
+        'SSML_VALIDATION_WARNING',
+      );
+    }
+    if (result.isValid) return;
+    final message =
+        'SSML validation failed: ${result.errors.map((issue) => issue.message).join(', ')}';
+    switch (validationMode) {
+      case SsmlValidationMode.strict:
+        throw Exception(message);
+      case SsmlValidationMode.warn:
+        Log.d(message, 'SSML_VALIDATION');
+      case SsmlValidationMode.silent:
+        return;
+    }
   }
 }

@@ -3,45 +3,59 @@ import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_options.
 import 'package:cloud_text_to_speech/src/common/utils/helpers.dart';
 import 'package:cloud_text_to_speech/src/microsoft/voices/voice_model.dart';
 
+const int microsoftSsmlSplitLimit = 10000;
+
 class SsmlMicrosoft extends SsmlBase<VoiceMicrosoft, SsmlOptions> {
-  SsmlMicrosoft(
-      {required this.text,
-      required this.rate,
-      required this.pitch,
-      required this.voice})
-      : super(
-          ssml: text,
+  SsmlMicrosoft({
+    String? text,
+    String? ssml,
+    List<String>? ssmlChunks,
+    required String rate,
+    required String pitch,
+    required VoiceMicrosoft voice,
+    SsmlOptions? options,
+    bool validateEnabled = true,
+    SsmlValidationMode validationMode = SsmlValidationMode.warn,
+  }) : super(
+          ssml: ssml ?? text,
+          ssmlChunks: ssmlChunks,
           rate: rate,
           pitch: pitch,
           voice: voice,
-          options: SsmlOptions(
-            defaults: const SsmlOptionsDefaults(splitLimit: 1000000),
-          ),
-          validateEnabled: false,
+          options: options ??
+              SsmlOptions(
+                defaults: const SsmlOptionsDefaults(
+                    splitLimit: microsoftSsmlSplitLimit),
+              ),
+          validateEnabled: validateEnabled,
+          validationMode: validationMode,
         );
 
-  final String text;
-  final String rate;
-  final String pitch;
-  final VoiceMicrosoft voice;
-
   String get rawSsml {
-    return ssmlRootTemplate(text);
+    return ssmlRootTemplate(ssml ?? '');
   }
 
   String get sanitizedSsml {
     final chunks = processedSsmlChunks();
-    return chunks.isEmpty ? ssmlRootTemplate('') : chunks.first;
+    if (chunks.isEmpty) return ssmlRootTemplate('');
+    if (chunks.length == 1) return chunks.single;
+    throw StateError(
+      'SSML produced ${chunks.length} chunks. Synthesize each chunk and join the audio.',
+    );
   }
 
   @override
   String ssmlRootTemplate(String ssml) {
+    final selected = voice;
+    if (selected == null) {
+      throw StateError('Microsoft SSML processing requires a voice.');
+    }
     String ssmlWithRoot = '<speak version="1.0" '
         'xmlns="http://www.w3.org/2001/10/synthesis" '
-        'xml:lang="${voice.locale.code}">'
-        '<voice xml:lang="${voice.locale.code}" '
-        'xml:gender="${voice.gender}" '
-        'name="${voice.code}">'
+        'xml:lang="${selected.locale.code}">'
+        '<voice xml:lang="${selected.locale.code}" '
+        'xml:gender="${selected.gender}" '
+        'name="${selected.code}">'
         '<prosody rate="$rate" pitch="$pitch">'
         '$ssml'
         '</prosody></voice></speak>';

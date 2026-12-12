@@ -1,7 +1,9 @@
 import 'package:cloud_text_to_speech/src/amazon/audio/audio_output_format.dart';
+import 'package:cloud_text_to_speech/src/common/convert/process_options.dart';
 import 'package:cloud_text_to_speech/src/google/audio/audio_output_format.dart';
 import 'package:cloud_text_to_speech/src/microsoft/audio/audio_output_format.dart';
 import 'package:cloud_text_to_speech/src/universal/audio/audio_output_format.dart';
+import 'package:cloud_text_to_speech/src/universal/audio/audio_output_stream_format.dart';
 import 'package:cloud_text_to_speech/src/common/locale/locale_model.dart';
 import 'package:cloud_text_to_speech/src/universal/tts/tts_params.dart';
 import 'package:cloud_text_to_speech/src/universal/tts/tts_params_mapper.dart';
@@ -55,11 +57,16 @@ void main() {
         voice: sampleVoice(),
         text: 'Hi',
         audioFormat: AudioOutputFormatUniversal.mp3_64k,
+        audioStreamFormat: AudioOutputStreamFormatUniversal.mp3_64k,
         rate: 'default',
         pitch: 'default',
+        processOptions: ConvertProcessOptions(processAsync: false, processLimit: 2),
       );
       final a = TtsParamsMapper.toAmazon(u);
       expect(a.audioFormat, AudioOutputFormatAmazon.mp3);
+      expect(a.audioStreamFormat, AudioOutputFormatAmazon.mp3);
+      expect(a.processOptions.processAsync, false);
+      expect(a.processOptions.processLimit, 2);
     });
   });
 }

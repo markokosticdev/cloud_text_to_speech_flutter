@@ -6,21 +6,37 @@ import 'package:sigv4/sigv4.dart';
 import '../common/config.dart';
 
 class AudioClientAmazon extends BaseClient {
-  AudioClientAmazon({required http.Client client})
-      : super(
+  AudioClientAmazon({
+    required http.Client client,
+    bool useConfigRateLimiter = true,
+    int retries = 3,
+    Duration retryDelay = const Duration(milliseconds: 200),
+    this.algorithmGate,
+  }) : super(
           client: client,
-          rateLimiter: ConfigAmazon.enableRateLimiter
+          retries: retries,
+          retryDelay: retryDelay,
+          rateLimiter: useConfigRateLimiter && ConfigAmazon.enableRateLimiter
               ? HttpRateLimiter(
-                  minInterval:
-                      Duration(milliseconds: ConfigAmazon.minRequestIntervalMs),
+                  minInterval: Duration(
+                    milliseconds: ConfigAmazon.minRequestIntervalMs,
+                  ),
                 )
               : null,
         );
 
-  @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) {
-    request.headers['Content-Type'] = "application/json";
+  final RateLimitGate? algorithmGate;
 
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final gate = algorithmGate;
+    if (gate != null) {
+      await gate.acquire();
+    }
+    request.headers['Content-Type'] = 'application/json';
+
+    // Sign this request only. Do not register a persistent signer that
+    // would run again on later sends.
     final sigv4Client = Sigv4Client(
       keyId: ConfigAmazon.keyId,
       accessKey: ConfigAmazon.accessKey,
@@ -37,7 +53,6 @@ class AudioClientAmazon extends BaseClient {
     );
 
     request.headers.addAll(headers);
-
     return sendWithReliability(request);
   }
 }

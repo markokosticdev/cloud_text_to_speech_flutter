@@ -2,20 +2,31 @@ import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_base.dar
 import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_options.dart';
 import 'package:cloud_text_to_speech/src/common/utils/helpers.dart';
 
+const int amazonSsmlSplitLimit = 3000;
+
 class SsmlAmazon extends SsmlBase<Never, SsmlOptions> {
   SsmlAmazon({
-    required String text,
+    String? text,
+    String? ssml,
+    List<String>? ssmlChunks,
     required String rate,
     required String pitch,
+    SsmlOptions? options,
+    bool validateEnabled = true,
+    SsmlValidationMode validationMode = SsmlValidationMode.warn,
   }) : super(
-          ssml: text,
+          ssml: ssml ?? text,
+          ssmlChunks: ssmlChunks,
           rate: rate,
           pitch: pitch,
           voiceId: 'amazon',
-          options: SsmlOptions(
-            defaults: const SsmlOptionsDefaults(splitLimit: 1000000),
-          ),
-          validateEnabled: false,
+          options: options ??
+              SsmlOptions(
+                defaults:
+                    const SsmlOptionsDefaults(splitLimit: amazonSsmlSplitLimit),
+              ),
+          validateEnabled: validateEnabled,
+          validationMode: validationMode,
         );
 
   String get rawSsml {
@@ -24,7 +35,11 @@ class SsmlAmazon extends SsmlBase<Never, SsmlOptions> {
 
   String get sanitizedSsml {
     final chunks = processedSsmlChunks();
-    return chunks.isEmpty ? ssmlRootTemplate('') : chunks.first;
+    if (chunks.isEmpty) return ssmlRootTemplate('');
+    if (chunks.length == 1) return chunks.single;
+    throw StateError(
+      'SSML produced ${chunks.length} chunks. Synthesize each chunk and join the audio.',
+    );
   }
 
   @override

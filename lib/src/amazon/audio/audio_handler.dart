@@ -6,38 +6,113 @@ import 'package:cloud_text_to_speech/src/amazon/audio/audio_response_mapper.dart
 import 'package:cloud_text_to_speech/src/amazon/audio/audio_responses.dart';
 import 'package:cloud_text_to_speech/src/amazon/common/constants.dart';
 import 'package:cloud_text_to_speech/src/amazon/ssml/ssml.dart';
+import 'package:cloud_text_to_speech/src/amazon/text/text.dart';
+import 'package:cloud_text_to_speech/src/common/convert/audio/audio_batch_handler.dart';
+import 'package:cloud_text_to_speech/src/common/convert/audio/audio_joiner.dart';
+import 'package:cloud_text_to_speech/src/common/convert/process_options.dart';
+import 'package:cloud_text_to_speech/src/common/http/http_rate_limiter.dart';
 import 'package:http/http.dart' as http;
 
 class AudioHandlerAmazon {
-  Future<AudioSuccessAmazon> getAudio(AudioRequestParamsAmazon params) async {
-    final client = http.Client();
-    final audioClient = AudioClientAmazon(client: client);
+  Future<AudioSuccessAmazon> getAudio(
+    AudioRequestParamsAmazon params, {
+    http.Client? httpClient,
+  }) async {
+    final ownsClient = httpClient == null;
+    final rawClient = httpClient ?? http.Client();
+    final audioClient = AudioClientAmazon(
+      client: rawClient,
+      useConfigRateLimiter: ownsClient,
+      retries: params.processOptions.retryOptions?.maxRetries ?? 3,
+      retryDelay: Duration(
+        milliseconds: params.processOptions.retryOptions?.initialDelay ?? 200,
+      ),
+      algorithmGate: _gate(params.processOptions),
+    );
     final mapper = AudioResponseMapperAmazon();
 
     try {
-      final ssml =
-          SsmlAmazon(text: params.text, rate: params.rate, pitch: params.pitch);
+      final chunks = params.isSsml
+          ? SsmlAmazon(
+              ssml: params.ssml,
+              ssmlChunks: params.ssmlChunks,
+              rate: params.rate,
+              pitch: params.pitch,
+              options: params.ssmlOptions,
+            ).processedSsmlChunks()
+          : TextAmazon(
+              text: params.text,
+              textChunks: params.textChunks,
+              rate: params.rate,
+              pitch: params.pitch,
+              voice: params.voice,
+              options: params.textOptions,
+            ).processedTextChunks();
 
-      final Map<String, dynamic> body = {
-        'OutputFormat': params.audioFormat,
-        'Text': ssml.sanitizedSsml,
-        'TextType': 'ssml',
-        'VoiceId': params.voice.code,
-        // 'Engine': params.voice.engines
-      };
-
-      final String bodyJson = jsonEncode(body);
-
-      final response = await audioClient.post(Uri.parse(EndpointsAmazon.tts),
-          body: bodyJson);
-      final audioResponse = mapper.map(response);
-      if (audioResponse is AudioSuccessAmazon) {
-        return audioResponse;
-      } else {
-        throw audioResponse;
-      }
-    } catch (e) {
-      rethrow;
+      final results = await _synthesize(params, chunks, audioClient, mapper);
+      final successes =
+          requireChunkResults<AudioSuccessAmazon>(results, 'amazon');
+      return AudioSuccessAmazon(
+        audio: AudioJoiner.join(
+          successes.map((item) => item.audio).toList(growable: false),
+        ),
+      );
+    } finally {
+      if (ownsClient) rawClient.close();
     }
+  }
+
+  RateLimitGate? _gate(ConvertProcessOptions options) {
+    final config = options.getRateLimitConfig('amazon');
+    if (config == null) return null;
+    return RateLimitGate(
+      config: config,
+      algorithm: options.rateLimitOptions.algorithm,
+    );
+  }
+
+  Future<List<AudioSuccessAmazon?>> _synthesize(
+    AudioRequestParamsAmazon params,
+    List<String> chunks,
+    AudioClientAmazon audioClient,
+    AudioResponseMapperAmazon mapper,
+  ) {
+    Future<AudioSuccessAmazon> process(String batch) =>
+        _post(params, batch, audioClient, mapper);
+    final processing = params.processOptions.toProcessingOptions();
+    if (params.processOptions.processAsync) {
+      return AudioBatchHandler.handleAsync<AudioSuccessAmazon>(
+        chunks,
+        process,
+        params.processOptions.processLimit,
+        processing,
+      );
+    }
+    return AudioBatchHandler.handleSync<AudioSuccessAmazon>(
+      chunks,
+      process,
+      processing,
+    );
+  }
+
+  Future<AudioSuccessAmazon> _post(
+    AudioRequestParamsAmazon params,
+    String payload,
+    AudioClientAmazon audioClient,
+    AudioResponseMapperAmazon mapper,
+  ) async {
+    final body = <String, dynamic>{
+      'OutputFormat': params.audioFormat,
+      'Text': payload,
+      'TextType': params.isSsml ? 'ssml' : 'text',
+      'VoiceId': params.voice.code,
+    };
+    final response = await audioClient.post(
+      Uri.parse(EndpointsAmazon.tts),
+      body: jsonEncode(body),
+    );
+    final audioResponse = mapper.map(response);
+    if (audioResponse is AudioSuccessAmazon) return audioResponse;
+    throw audioResponse;
   }
 }

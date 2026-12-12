@@ -39,7 +39,7 @@ void main() {
   group('SsmlBase', () {
     test('processes single ssml input', () {
       final processor = _TestSsmlProcessor(
-        ssml: 'Hello <break time="1s"/> world',
+        ssml: '<speak>Hello <break time="1s"/> world</speak>',
         voiceId: 'voice-id',
         options: options,
       );

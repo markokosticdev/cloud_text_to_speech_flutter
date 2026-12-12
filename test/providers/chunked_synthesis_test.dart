@@ -1,0 +1,107 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:cloud_text_to_speech/src/amazon/audio/audio_handler.dart';
+import 'package:cloud_text_to_speech/src/amazon/audio/audio_output_format.dart';
+import 'package:cloud_text_to_speech/src/amazon/common/config.dart';
+import 'package:cloud_text_to_speech/src/amazon/tts/tts_params.dart';
+import 'package:cloud_text_to_speech/src/amazon/voices/voice_model.dart';
+import 'package:cloud_text_to_speech/src/common/convert/process_options.dart';
+import 'package:cloud_text_to_speech/src/common/locale/locale_model.dart';
+import 'package:cloud_text_to_speech/src/microsoft/audio/audio_handler.dart';
+import 'package:cloud_text_to_speech/src/microsoft/audio/audio_output_format.dart';
+import 'package:cloud_text_to_speech/src/microsoft/auth/authentication_types.dart';
+import 'package:cloud_text_to_speech/src/microsoft/common/config.dart';
+import 'package:cloud_text_to_speech/src/microsoft/tts/tts_params.dart';
+import 'package:cloud_text_to_speech/src/microsoft/voices/voice_model.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/scripted_client.dart';
+
+void main() {
+  setUpAll(() {
+    ConfigMicrosoft.init(
+      subscriptionKey: 'test-subscription-key',
+      region: 'eastus',
+      enableRateLimiter: false,
+    );
+    ConfigAmazon.init(
+      keyId: 'test-key-id',
+      accessKey: 'test-access-key',
+      region: 'us-east-1',
+      enableRateLimiter: false,
+    );
+  });
+
+  test('Microsoft synthesizes every text chunk and joins audio', () async {
+    final client = ScriptedClient((request, call) async {
+      return bytesResponse(<int>[10 + call]);
+    });
+    final voice = VoiceMicrosoft(
+      engines: const <String>['neural'],
+      code: 'en-US-AriaNeural',
+      name: 'Aria',
+      nativeName: 'Aria',
+      gender: 'Female',
+      locale: VoiceLocale.code(code: 'en-US'),
+    );
+    final result = await AudioHandlerMicrosoft().getAudio(
+      TtsParamsMicrosoft(
+        voice: voice,
+        audioFormat: AudioOutputFormatMicrosoft.audio16Khz32kBitrateMonoMp3,
+        textChunks: const <String>['Hello.', 'World.'],
+        processOptions: ConvertProcessOptions(processAsync: false),
+      ),
+      SubscriptionKeyAuthenticationHeaderMicrosoft(
+        subscriptionKey: 'test-subscription-key',
+      ),
+      httpClient: client,
+    );
+
+    expect(client.calls, 2);
+    expect(result.audio, Uint8List.fromList(<int>[11, 12]));
+    expect(client.bodies.first, contains('<speak'));
+    expect(client.bodies.first, contains('Hello.'));
+    expect(client.bodies.last, contains('World.'));
+  });
+
+  test('Amazon plain text uses TextType text and joins chunk audio', () async {
+    final client = ScriptedClient((request, call) async {
+      return bytesResponse(<int>[call]);
+    });
+    final voice = VoiceAmazon(
+      engines: const <String>['neural'],
+      code: 'Joanna',
+      name: 'Joanna',
+      nativeName: 'Joanna',
+      gender: 'Female',
+      locale: VoiceLocale.code(code: 'en-US'),
+    );
+    final result = await AudioHandlerAmazon().getAudio(
+      TtsParamsAmazon(
+        voice: voice,
+        audioFormat: AudioOutputFormatAmazon.mp3,
+        textChunks: const <String>['Hello.', 'World.'],
+        processOptions: ConvertProcessOptions(processAsync: false),
+      ),
+      httpClient: client,
+    );
+
+    expect(client.calls, 2);
+    expect(result.audio, Uint8List.fromList(<int>[1, 2]));
+    final first = jsonDecode(client.bodies.first) as Map<String, dynamic>;
+    final second = jsonDecode(client.bodies.last) as Map<String, dynamic>;
+    expect(first['TextType'], 'text');
+    expect(first['Text'], 'Hello.');
+    expect(second['Text'], 'World.');
+    expect(client.calls, 2);
+    expect(
+      client.headers.first.keys.map((key) => key.toLowerCase()),
+      contains('authorization'),
+    );
+    expect(
+      client.headers.last.keys.map((key) => key.toLowerCase()),
+      contains('authorization'),
+    );
+  });
+}
