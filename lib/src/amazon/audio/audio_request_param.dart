@@ -14,6 +14,9 @@ class AudioRequestParamsAmazon {
   final String? audioStreamFormat;
   final String rate;
   final String pitch;
+
+  /// Polly `Engine`. When omitted, the voice's first supported engine is used.
+  final String? engine;
   final ConvertProcessOptions processOptions;
   final TextOptions? textOptions;
   final SsmlOptions? ssmlOptions;
@@ -28,6 +31,7 @@ class AudioRequestParamsAmazon {
     this.audioStreamFormat,
     required this.rate,
     required this.pitch,
+    this.engine,
     ConvertProcessOptions? processOptions,
     this.textOptions,
     this.ssmlOptions,

@@ -12,6 +12,12 @@ import 'package:cloud_text_to_speech/src/amazon/audio/audio_request_param.dart';
 /// change such as `+2st`, `-10Hz`, or `+5%`.
 ///
 /// `default` is this library's placeholder and is forwarded as written.
+///
+/// [engine] is the Polly engine: `standard`, `neural`, `long-form`, or
+/// `generative` (`AmazonEngine`). When omitted, the first engine listed on
+/// the voice is sent. An explicit engine must be one the voice lists. When
+/// the voice lists none and [engine] is omitted, the request leaves `Engine`
+/// unset.
 class TtsParamsAmazon extends AudioRequestParamsAmazon {
   TtsParamsAmazon({
     required super.voice,
@@ -23,6 +29,7 @@ class TtsParamsAmazon extends AudioRequestParamsAmazon {
     super.audioStreamFormat,
     String? rate,
     String? pitch,
+    super.engine,
     super.processOptions,
     super.textOptions,
     super.ssmlOptions,

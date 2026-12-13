@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cloud_text_to_speech/src/amazon/audio/audio_client.dart';
+import 'package:cloud_text_to_speech/src/amazon/audio/engine.dart';
 import 'package:cloud_text_to_speech/src/amazon/audio/audio_request_param.dart';
 import 'package:cloud_text_to_speech/src/amazon/audio/audio_response_mapper.dart';
 import 'package:cloud_text_to_speech/src/amazon/audio/audio_responses.dart';
@@ -32,6 +33,11 @@ class AudioHandlerAmazon {
     final mapper = AudioResponseMapperAmazon();
 
     try {
+      final engine = resolveAmazonEngine(
+        supported: params.voice.engines,
+        requested: params.engine,
+        voiceCode: params.voice.code,
+      );
       final chunks = params.isSsml
           ? SsmlAmazon(
               ssml: params.ssml,
@@ -49,7 +55,8 @@ class AudioHandlerAmazon {
               options: params.textOptions,
             ).processedTextChunks();
 
-      final results = await _synthesize(params, chunks, audioClient, mapper);
+      final results =
+          await _synthesize(params, chunks, engine, audioClient, mapper);
       final successes =
           requireChunkResults<AudioSuccessAmazon>(results, 'amazon');
       return AudioSuccessAmazon(
@@ -74,11 +81,12 @@ class AudioHandlerAmazon {
   Future<List<AudioSuccessAmazon?>> _synthesize(
     AudioRequestParamsAmazon params,
     List<String> chunks,
+    String? engine,
     AudioClientAmazon audioClient,
     AudioResponseMapperAmazon mapper,
   ) {
     Future<AudioSuccessAmazon> process(String batch) =>
-        _post(params, batch, audioClient, mapper);
+        _post(params, batch, engine, audioClient, mapper);
     final processing = params.processOptions.toProcessingOptions();
     if (params.processOptions.processAsync) {
       return AudioBatchHandler.handleAsync<AudioSuccessAmazon>(
@@ -98,6 +106,7 @@ class AudioHandlerAmazon {
   Future<AudioSuccessAmazon> _post(
     AudioRequestParamsAmazon params,
     String payload,
+    String? engine,
     AudioClientAmazon audioClient,
     AudioResponseMapperAmazon mapper,
   ) async {
@@ -106,6 +115,7 @@ class AudioHandlerAmazon {
       'Text': payload,
       'TextType': params.isSsml ? 'ssml' : 'text',
       'VoiceId': params.voice.code,
+      'Engine': ?engine,
     };
     final response = await audioClient.post(
       Uri.parse(EndpointsAmazon.tts),

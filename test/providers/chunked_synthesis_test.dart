@@ -92,6 +92,8 @@ void main() {
     final first = jsonDecode(client.bodies.first) as Map<String, dynamic>;
     final second = jsonDecode(client.bodies.last) as Map<String, dynamic>;
     expect(first['TextType'], 'text');
+    expect(first['Engine'], 'neural');
+    expect(second['Engine'], 'neural');
     expect(first['Text'], 'Hello.');
     expect(second['Text'], 'World.');
     expect(_authorization(client.headers.first), startsWith('AWS4-HMAC-SHA256'));
@@ -124,10 +126,85 @@ void main() {
 
     final body = jsonDecode(client.bodies.single) as Map<String, dynamic>;
     expect(body['TextType'], 'ssml');
+    expect(body['Engine'], 'neural');
     expect(body['Text'], contains('<prosody'));
     expect(body['Text'], contains('rate="fast"'));
     expect(body['Text'], contains('pitch="low"'));
     expect(_authorization(client.headers.single), startsWith('AWS4-HMAC-SHA256'));
+  });
+
+  test('Amazon sends the requested engine when the voice lists it', () async {
+    final client = ScriptedClient((request, call) async {
+      return bytesResponse(<int>[1]);
+    });
+    final voice = VoiceAmazon(
+      engines: const <String>['standard', 'neural', 'long-form', 'generative'],
+      code: 'Joanna',
+      name: 'Joanna',
+      nativeName: 'Joanna',
+      gender: 'Female',
+      locale: VoiceLocale.code(code: 'en-US'),
+    );
+    await AudioHandlerAmazon().getAudio(
+      TtsParamsAmazon(
+        voice: voice,
+        audioFormat: AudioOutputFormatAmazon.mp3,
+        text: 'Hello.',
+        engine: 'generative',
+      ),
+      httpClient: client,
+    );
+    final body = jsonDecode(client.bodies.single) as Map<String, dynamic>;
+    expect(body['Engine'], 'generative');
+  });
+
+  test('Amazon rejects an engine the voice does not list', () {
+    final voice = VoiceAmazon(
+      engines: const <String>['neural'],
+      code: 'Joanna',
+      name: 'Joanna',
+      nativeName: 'Joanna',
+      gender: 'Female',
+      locale: VoiceLocale.code(code: 'en-US'),
+    );
+    expect(
+      AudioHandlerAmazon().getAudio(
+        TtsParamsAmazon(
+          voice: voice,
+          audioFormat: AudioOutputFormatAmazon.mp3,
+          text: 'Hello.',
+          engine: 'standard',
+        ),
+        httpClient: ScriptedClient((request, call) async {
+          return bytesResponse(<int>[1]);
+        }),
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('Amazon omits Engine when the voice lists none', () async {
+    final client = ScriptedClient((request, call) async {
+      return bytesResponse(<int>[1]);
+    });
+    final voice = VoiceAmazon(
+      engines: const <String>[],
+      code: 'Joanna',
+      name: 'Joanna',
+      nativeName: 'Joanna',
+      gender: 'Female',
+      locale: VoiceLocale.code(code: 'en-US'),
+    );
+    await AudioHandlerAmazon().getAudio(
+      TtsParamsAmazon(
+        voice: voice,
+        audioFormat: AudioOutputFormatAmazon.mp3,
+        text: 'Hello.',
+      ),
+      httpClient: client,
+    );
+    final body = jsonDecode(client.bodies.single) as Map<String, dynamic>;
+    expect(body.containsKey('Engine'), false);
   });
 }
 
