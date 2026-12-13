@@ -1,5 +1,6 @@
 import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_minimizer.dart';
 import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_options.dart';
+import 'package:cloud_text_to_speech/src/common/convert/input/text/text_splitter.dart';
 import 'package:xml/xml.dart';
 
 typedef SsmlRootTemplateMapper = String Function(String ssml);
@@ -10,10 +11,12 @@ class SsmlSplitter {
   static List<String> split(
     String ssml,
     SsmlRootTemplateMapper rootTemplate,
-    SsmlOptions options,
-  ) {
+    SsmlOptions options, {
+    int Function(String value)? measure,
+  }) {
+    int size(String value) => measure?.call(value) ?? value.length;
     String rootTemplateMinimized(String value) => SsmlMinimizer.minimize(rootTemplate(value));
-    final rootTemplateLength = rootTemplateMinimized('').length;
+    final rootTemplateLength = size(rootTemplateMinimized(''));
     final adjustedSplitLimit = options.splitLimit - rootTemplateLength;
     const minimumContentLength = 50;
 
@@ -92,7 +95,7 @@ class SsmlSplitter {
               splitPosition =
                   splitPosition < text.length ? splitPosition : text.length;
             }
-          } else {
+          } else if (measure == null) {
             splitPosition = currentPosition + availableLength - currentTextLength;
             if (splitPosition > text.length) {
               splitPosition = text.length;
@@ -109,11 +112,33 @@ class SsmlSplitter {
             if (nearestDelimiter > currentPosition) {
               splitPosition = nearestDelimiter;
             }
+          } else {
+            final budget = availableLength - currentTextLength;
+            splitPosition = endIndexWithinBudget(
+              text,
+              currentPosition,
+              budget,
+              measure,
+            );
+            if (splitPosition <= currentPosition && currentPosition < text.length) {
+              splitPosition = currentPosition + 1;
+            }
+            var nearestDelimiter = -1;
+            for (final delimiter in const ['.', ';', ',', ' ']) {
+              final index = text.lastIndexOf(delimiter, splitPosition);
+              if (index > currentPosition) {
+                nearestDelimiter = index + 1;
+                break;
+              }
+            }
+            if (nearestDelimiter > currentPosition) {
+              splitPosition = nearestDelimiter;
+            }
           }
 
           final chunkText = text.substring(currentPosition, splitPosition);
           currentChunk += chunkText;
-          currentTextLength += chunkText.length;
+          currentTextLength += size(chunkText);
           currentPosition = splitPosition;
 
           if (chunkText.trim().isNotEmpty) {

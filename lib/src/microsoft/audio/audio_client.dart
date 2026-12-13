@@ -37,6 +37,7 @@ class AudioClientMicrosoft extends BaseClient {
     request.headers[header!.type] = header!.value;
     request.headers[_audioTypeHeader.type] = _audioTypeHeader.value;
     request.headers['Content-Type'] = 'application/ssml+xml';
+    request.headers['User-Agent'] = 'cloud_text_to_speech';
     return sendWithReliability(request);
   }
 }

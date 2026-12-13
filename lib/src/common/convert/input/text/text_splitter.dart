@@ -9,10 +9,12 @@ class TextSplitter {
   static List<String> split(
     String text,
     TextRootTemplateMapper rootTemplate,
-    TextOptions options,
-  ) {
+    TextOptions options, {
+    int Function(String value)? measure,
+  }) {
+    int size(String value) => measure?.call(value) ?? value.length;
     String rootTemplateMinimized(String value) => SsmlMinimizer.minimize(rootTemplate(value));
-    final rootTemplateLength = rootTemplateMinimized('').length;
+    final rootTemplateLength = size(rootTemplateMinimized(''));
     final adjustedSplitLimit = options.splitLimit - rootTemplateLength;
     const minimumContentLength = 50;
 
@@ -32,9 +34,19 @@ class TextSplitter {
         currentPosition++;
       }
 
-      final splitPosition = (currentPosition + adjustedSplitLimit < text.length)
-          ? currentPosition + adjustedSplitLimit
-          : text.length;
+      final int splitPosition;
+      if (measure == null) {
+        splitPosition = (currentPosition + adjustedSplitLimit < text.length)
+            ? currentPosition + adjustedSplitLimit
+            : text.length;
+      } else {
+        splitPosition = endIndexWithinBudget(
+          text,
+          currentPosition,
+          adjustedSplitLimit,
+          measure,
+        );
+      }
 
       var nearestDelimiter = text.lastIndexOf('.', splitPosition);
       while (nearestDelimiter >= 0 &&
@@ -69,4 +81,22 @@ class TextSplitter {
 
     return chunks;
   }
+}
+
+/// Last code-unit index whose measured length from [start] stays within [budget].
+int endIndexWithinBudget(
+  String text,
+  int start,
+  int budget,
+  int Function(String value) measure,
+) {
+  if (budget <= 0 || start >= text.length) return start;
+  final buffer = StringBuffer();
+  var end = start;
+  for (final rune in text.substring(start).runes) {
+    buffer.writeCharCode(rune);
+    if (measure(buffer.toString()) > budget) return end;
+    end = start + buffer.length;
+  }
+  return end;
 }

@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_base.dart';
 import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_options.dart';
 import 'package:cloud_text_to_speech/src/common/utils/helpers.dart';
 
+/// Cloud TTS limits each synthesis input, including SSML, to 5000 UTF-8 bytes.
 const int googleSsmlSplitLimit = 5000;
 
 class SsmlGoogle extends SsmlBase<Never, SsmlOptions> {
@@ -94,4 +97,9 @@ class SsmlGoogle extends SsmlBase<Never, SsmlOptions> {
   String sanitizeSsml(String ssml) {
     return Helpers.sanitizeSsml(ssml, allowedElements);
   }
+
+  @override
+  int Function(String value)? get inputMeasure => _utf8Length;
 }
+
+int _utf8Length(String value) => utf8.encode(value).length;

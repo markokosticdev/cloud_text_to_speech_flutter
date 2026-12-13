@@ -82,6 +82,15 @@ void main() {
         () => AudioOutputFormatMapper.toAmazon('not-a-format'),
         throwsUnsupportedError,
       );
+      expect(
+        AudioOutputFormatMapper.toGoogle(AudioOutputFormatUniversal.mulaw),
+        AudioOutputFormatGoogle.mulaw,
+      );
+      expect(AudioOutputFormatGoogle.mulaw, 'MULAW');
+      expect(
+        AudioOutputFormatMapper.toAmazon(AudioOutputFormatUniversal.mulaw),
+        AudioOutputFormatAmazon.mulaw,
+      );
     });
   });
 }

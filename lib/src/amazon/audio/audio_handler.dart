@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cloud_text_to_speech/src/amazon/audio/audio_client.dart';
+import 'package:cloud_text_to_speech/src/amazon/audio/audio_output_format.dart';
 import 'package:cloud_text_to_speech/src/amazon/audio/engine.dart';
 import 'package:cloud_text_to_speech/src/amazon/audio/audio_request_param.dart';
 import 'package:cloud_text_to_speech/src/amazon/audio/audio_response_mapper.dart';
@@ -54,6 +55,9 @@ class AudioHandlerAmazon {
               voice: params.voice,
               options: params.textOptions,
             ).processedTextChunks();
+      for (final chunk in chunks) {
+        _requireAmazonTextLimit(chunk, ssml: params.isSsml);
+      }
 
       final results =
           await _synthesize(params, chunks, engine, audioClient, mapper);
@@ -110,12 +114,15 @@ class AudioHandlerAmazon {
     AudioClientAmazon audioClient,
     AudioResponseMapperAmazon mapper,
   ) async {
+    final sampleRate =
+        AudioOutputFormatAmazon.sampleRateFor(params.audioFormat);
     final body = <String, dynamic>{
       'OutputFormat': params.audioFormat,
       'Text': payload,
       'TextType': params.isSsml ? 'ssml' : 'text',
       'VoiceId': params.voice.code,
       'Engine': ?engine,
+      'SampleRate': ?sampleRate,
     };
     final response = await audioClient.post(
       Uri.parse(EndpointsAmazon.tts),
@@ -124,5 +131,24 @@ class AudioHandlerAmazon {
     final audioResponse = mapper.map(response);
     if (audioResponse is AudioSuccessAmazon) return audioResponse;
     throw audioResponse;
+  }
+}
+
+const int _amazonTotalCharacterLimit = 6000;
+const int _amazonBilledCharacterLimit = 3000;
+
+void _requireAmazonTextLimit(String payload, {required bool ssml}) {
+  if (payload.length > _amazonTotalCharacterLimit) {
+    throw ArgumentError(
+      'Amazon Polly accepts at most 6000 characters, with at most 3000 billed characters.',
+    );
+  }
+  final billed = ssml
+      ? payload.replaceAll(RegExp(r'<[^>]*>'), '').length
+      : payload.length;
+  if (billed > _amazonBilledCharacterLimit) {
+    throw ArgumentError(
+      'Amazon Polly accepts at most 3000 billed characters.',
+    );
   }
 }

@@ -60,6 +60,7 @@ void main() {
 
     expect(client.calls, 2);
     expect(result.audio, Uint8List.fromList(<int>[11, 12]));
+    expect(_header(client.headers.first, 'user-agent'), 'cloud_text_to_speech');
     expect(client.bodies.first, contains('<speak'));
     expect(client.bodies.first, contains('Hello.'));
     expect(client.bodies.last, contains('World.'));
@@ -206,11 +207,64 @@ void main() {
     final body = jsonDecode(client.bodies.single) as Map<String, dynamic>;
     expect(body.containsKey('Engine'), false);
   });
+
+  test('Amazon mulaw uses the 8000 Hz sample rate', () async {
+    final client = ScriptedClient((request, call) async {
+      return bytesResponse(<int>[1]);
+    });
+    final voice = VoiceAmazon(
+      engines: const <String>['standard'],
+      code: 'Joanna',
+      name: 'Joanna',
+      nativeName: 'Joanna',
+      gender: 'Female',
+      locale: VoiceLocale.code(code: 'en-US'),
+    );
+    await AudioHandlerAmazon().getAudio(
+      TtsParamsAmazon(
+        voice: voice,
+        audioFormat: AudioOutputFormatAmazon.mulaw,
+        text: 'Hello.',
+      ),
+      httpClient: client,
+    );
+    final body = jsonDecode(client.bodies.single) as Map<String, dynamic>;
+    expect(body['OutputFormat'], 'mulaw');
+    expect(body['SampleRate'], '8000');
+  });
+
+  test('Amazon rejects more than 3000 billed characters', () {
+    final voice = VoiceAmazon(
+      engines: const <String>['neural'],
+      code: 'Joanna',
+      name: 'Joanna',
+      nativeName: 'Joanna',
+      gender: 'Female',
+      locale: VoiceLocale.code(code: 'en-US'),
+    );
+    expect(
+      AudioHandlerAmazon().getAudio(
+        TtsParamsAmazon(
+          voice: voice,
+          audioFormat: AudioOutputFormatAmazon.mp3,
+          textChunks: <String>['a' * 3001],
+        ),
+        httpClient: ScriptedClient((request, call) async {
+          return bytesResponse(<int>[1]);
+        }),
+      ),
+      throwsArgumentError,
+    );
+  });
 }
 
 String _authorization(Map<String, String> headers) {
+  return _header(headers, 'authorization') ?? '';
+}
+
+String? _header(Map<String, String> headers, String name) {
   for (final entry in headers.entries) {
-    if (entry.key.toLowerCase() == 'authorization') return entry.value;
+    if (entry.key.toLowerCase() == name) return entry.value;
   }
-  return '';
+  return null;
 }

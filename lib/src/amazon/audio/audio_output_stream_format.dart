@@ -6,4 +6,7 @@ class AudioOutputStreamFormatAmazon {
   static const String pcm = AudioOutputFormatAmazon.pcm;
   static const String mp3 = AudioOutputFormatAmazon.mp3;
   static const String oggVorbis = AudioOutputFormatAmazon.oggVorbis;
+  static const String oggOpus = AudioOutputFormatAmazon.oggOpus;
+  static const String mulaw = AudioOutputFormatAmazon.mulaw;
+  static const String alaw = AudioOutputFormatAmazon.alaw;
 }

@@ -50,8 +50,13 @@ abstract class TextBase<V, O extends TextOptions> {
       minimized,
       (chunk) => textRootTemplate(chunk),
       options,
+      measure: inputMeasure,
     );
   }
+
+  /// When set, [TextSplitter] counts input with this function.
+  /// Google uses UTF-8 bytes because the API limit is 5000 bytes.
+  int Function(String value)? get inputMeasure => null;
 
   String textRootTemplate(String text) => text;
 }

@@ -87,6 +87,8 @@ class AudioOutputStreamFormatMapper {
       case AudioOutputStreamFormatUniversal.mp3_64k:
       case AudioOutputStreamFormatUniversal.mp3_128k:
         return AudioOutputStreamFormatAmazon.mp3;
+      case AudioOutputStreamFormatUniversal.mulaw:
+        return AudioOutputStreamFormatAmazon.mulaw;
       default:
         throw UnsupportedError(
           'StreamFormat $universalFormat is not supported',

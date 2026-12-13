@@ -50,6 +50,13 @@ class AudioHandlerGoogle {
               pitch: params.pitch,
               options: params.textOptions,
             ).processedTextChunks();
+      for (final chunk in chunks) {
+        if (utf8.encode(chunk).length > googleTextSplitLimit) {
+          throw ArgumentError(
+            'Google Cloud Text-to-Speech accepts at most 5000 bytes per request.',
+          );
+        }
+      }
 
       final results = await _synthesize(params, chunks, audioClient, mapper);
       final successes =

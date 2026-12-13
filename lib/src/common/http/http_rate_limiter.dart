@@ -55,24 +55,30 @@ class RateLimitStatus {
 class ProviderRateLimits {
   ProviderRateLimits._();
 
+  /// Standard Cloud TTS quota is 1,000 requests per minute.
+  /// Chirp 3 is 200 per minute, so raise or lower this when a project uses it.
   static const RateLimitConfig google = RateLimitConfig(
     provider: 'google',
-    maxRequests: 100,
+    maxRequests: 1000,
     windowMs: 60000,
     burstLimit: 10,
   );
 
+  /// Default for a paid Speech resource is 30 transactions per second.
+  /// A free F0 resource is 20 transactions per 60 seconds.
   static const RateLimitConfig microsoft = RateLimitConfig(
     provider: 'microsoft',
-    maxRequests: 20,
+    maxRequests: 30,
     windowMs: 1000,
     burstLimit: 5,
   );
 
+  /// Neural, long-form, and generative SynthesizeSpeech quotas are 8 per
+  /// second. Standard voices allow 80 per second with a burst of 100.
   static const RateLimitConfig amazon = RateLimitConfig(
     provider: 'amazon',
-    maxRequests: 80,
-    windowMs: 60000,
+    maxRequests: 8,
+    windowMs: 1000,
     burstLimit: 10,
   );
 }

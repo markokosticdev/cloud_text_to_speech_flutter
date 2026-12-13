@@ -82,8 +82,12 @@ abstract class SsmlBase<V, O extends SsmlOptions> {
       minimized,
       (chunk) => ssmlRootTemplate(chunk),
       options,
+      measure: inputMeasure,
     );
   }
+
+  /// When set, [SsmlSplitter] counts input with this function.
+  int Function(String value)? get inputMeasure => null;
 
   String _processSingleSsmlChunk(String chunk) {
     _applyValidation(chunk);

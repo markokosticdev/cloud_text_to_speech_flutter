@@ -85,6 +85,8 @@ class AudioOutputFormatMapper {
       case AudioOutputFormatUniversal.mp3_64k:
       case AudioOutputFormatUniversal.mp3_128k:
         return AudioOutputFormatAmazon.mp3;
+      case AudioOutputFormatUniversal.mulaw:
+        return AudioOutputFormatAmazon.mulaw;
       default:
         throw UnsupportedError('Format $universalFormat is not supported');
     }
