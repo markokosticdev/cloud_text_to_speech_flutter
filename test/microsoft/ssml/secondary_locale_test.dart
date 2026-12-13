@@ -46,6 +46,7 @@ void main() {
 
     expect(text, contains('<lang xml:lang="de-DE">Hallo.</lang>'));
     expect(text, contains('rate="medium"'));
+    expect(text, isNot(contains('pitch=')));
     expect(ssml, contains('<lang xml:lang="de-DE">'));
   });
 

@@ -2,13 +2,23 @@ import 'package:cloud_text_to_speech/src/amazon/audio/engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('uses the first supported engine when none is requested', () {
+  test('omits Engine when the voice supports standard', () {
     expect(
       resolveAmazonEngine(
         supported: const <String>['standard', 'neural'],
         voiceCode: 'Joanna',
       ),
-      'standard',
+      isNull,
+    );
+  });
+
+  test('prefers neural when standard is unsupported', () {
+    expect(
+      resolveAmazonEngine(
+        supported: const <String>['long-form', 'neural'],
+        voiceCode: 'Joanna',
+      ),
+      'neural',
     );
   });
 

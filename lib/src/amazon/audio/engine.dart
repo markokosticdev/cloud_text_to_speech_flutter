@@ -8,11 +8,19 @@ class AmazonEngine {
   static const String generative = 'generative';
 }
 
+const List<String> _preferredNonStandardEngines = <String>[
+  AmazonEngine.neural,
+  AmazonEngine.longForm,
+  AmazonEngine.generative,
+];
+
 /// Chooses the Polly engine for one request.
 ///
 /// An explicit [requested] engine is used when set. It must be one of
-/// [supported] when that list is not empty. Otherwise the first supported
-/// engine is used. When neither is available, the request omits `Engine`.
+/// [supported] when that list is not empty. When the caller omits it, the
+/// request leaves `Engine` unset if the voice supports standard or lists no
+/// engines. A non-standard engine is sent only when standard is unsupported,
+/// preferring neural, then long-form, then generative.
 String? resolveAmazonEngine({
   required List<String> supported,
   String? requested,
@@ -33,6 +41,9 @@ String? resolveAmazonEngine({
     }
     return selected;
   }
-  if (listed.isEmpty) return null;
+  if (listed.isEmpty || listed.contains(AmazonEngine.standard)) return null;
+  for (final engine in _preferredNonStandardEngines) {
+    if (listed.contains(engine)) return engine;
+  }
   return listed.first;
 }

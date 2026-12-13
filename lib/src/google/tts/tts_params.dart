@@ -11,7 +11,8 @@ import 'package:cloud_text_to_speech/src/google/audio/audio_request_param.dart';
 /// Pitch accepts `x-low`, `low`, `medium`, `high`, `x-high`, or a relative
 /// change such as `+2st`, `-10Hz`, or `+5%`.
 ///
-/// `default` is this library's placeholder and is forwarded as written.
+/// `default` is this library's placeholder for the voice's native rate and
+/// pitch. It is omitted from `<prosody>`.
 /// These strings are not the Google `audioConfig.speakingRate` or `pitch` doubles.
 class TtsParamsGoogle extends AudioRequestParamsGoogle {
   TtsParamsGoogle({

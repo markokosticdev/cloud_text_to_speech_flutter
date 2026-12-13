@@ -10,7 +10,8 @@ import 'package:cloud_text_to_speech/src/microsoft/audio/audio_request_param.dar
 /// Pitch accepts `x-low`, `low`, `medium`, `high`, `x-high`, or a relative
 /// change such as `+2st`, `-10Hz`, or `+5%`.
 ///
-/// `default` is this library's placeholder and is forwarded as written.
+/// `default` is this library's placeholder for the voice's native rate and
+/// pitch. It is omitted from `<prosody>`.
 ///
 /// [secondaryLocale] wraps the spoken content in `<lang xml:lang="...">` for a
 /// multilingual voice. When the voice lists secondary locales, the value must

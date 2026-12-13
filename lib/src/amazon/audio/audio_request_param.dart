@@ -15,7 +15,9 @@ class AudioRequestParamsAmazon {
   final String rate;
   final String pitch;
 
-  /// Polly `Engine`. When omitted, the voice's first supported engine is used.
+  /// Polly `Engine`. When omitted, `Engine` is left unset if the voice supports
+  /// standard or lists no engines. A non-standard engine is sent only when
+  /// standard is unsupported.
   final String? engine;
   final ConvertProcessOptions processOptions;
   final TextOptions? textOptions;

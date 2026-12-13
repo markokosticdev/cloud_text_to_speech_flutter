@@ -11,13 +11,14 @@ import 'package:cloud_text_to_speech/src/amazon/audio/audio_request_param.dart';
 /// Pitch accepts `x-low`, `low`, `medium`, `high`, `x-high`, or a relative
 /// change such as `+2st`, `-10Hz`, or `+5%`.
 ///
-/// `default` is this library's placeholder and is forwarded as written.
+/// `default` is this library's placeholder for the voice's native rate and
+/// pitch. It is omitted from `<prosody>`.
 ///
 /// [engine] is the Polly engine: `standard`, `neural`, `long-form`, or
-/// `generative` (`AmazonEngine`). When omitted, the first engine listed on
-/// the voice is sent. An explicit engine must be one the voice lists. When
-/// the voice lists none and [engine] is omitted, the request leaves `Engine`
-/// unset.
+/// `generative` (`AmazonEngine`). When omitted, `Engine` is left unset if the
+/// voice supports standard or lists no engines. A non-standard engine is sent
+/// only when standard is unsupported. An explicit engine must be one the voice
+/// lists.
 class TtsParamsAmazon extends AudioRequestParamsAmazon {
   TtsParamsAmazon({
     required super.voice,

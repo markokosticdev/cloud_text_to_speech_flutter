@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cloud_text_to_speech/src/common/convert/input/ssml/prosody_wrap.dart';
 import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_base.dart';
 import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_options.dart';
 import 'package:cloud_text_to_speech/src/common/utils/helpers.dart';
@@ -49,11 +50,10 @@ class SsmlGoogle extends SsmlBase<Never, SsmlOptions> {
 
   @override
   String ssmlRootTemplate(String ssml) {
+    final spoken = prosodyWrap(rate, pitch, ssml);
     String ssmlWithRoot =
         '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis">'
-        '<prosody rate="$rate" pitch="$pitch">'
-        '$ssml'
-        '</prosody>'
+        '$spoken'
         '</speak>';
 
     return ssmlWithRoot.replaceAll(RegExp(r'\s*\n\s*'), '').replaceAllMapped(

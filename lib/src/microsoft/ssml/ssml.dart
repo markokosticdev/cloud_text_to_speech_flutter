@@ -1,3 +1,4 @@
+import 'package:cloud_text_to_speech/src/common/convert/input/ssml/prosody_wrap.dart';
 import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_base.dart';
 import 'package:cloud_text_to_speech/src/common/convert/input/ssml/ssml_options.dart';
 import 'package:cloud_text_to_speech/src/common/utils/helpers.dart';
@@ -66,9 +67,7 @@ class SsmlMicrosoft extends SsmlBase<VoiceMicrosoft, SsmlOptions> {
         '<voice xml:lang="${selected.locale.code}" '
         'xml:gender="${selected.gender}" '
         'name="${selected.code}">'
-        '<prosody rate="$rate" pitch="$pitch">'
-        '$spoken'
-        '</prosody></voice></speak>';
+        '${prosodyWrap(rate, pitch, spoken)}</voice></speak>';
 
     return ssmlWithRoot.replaceAll(RegExp(r'\s*\n\s*'), '').replaceAllMapped(
         RegExp(r'\s*(<[^>]+>)\s*'), (match) => '${match.group(1)}');

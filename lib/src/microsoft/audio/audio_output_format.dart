@@ -5,17 +5,17 @@ class AudioOutputFormatMicrosoft {
   @Deprecated(
     'The current Speech REST audio output list does not include RIFF formats.',
   )
-  static const String riff16Khz16BitMonopcm = "riff-16khz-16bit-monopcm";
+  static const String riff16Khz16BitMonopcm = "riff-16khz-16bit-mono-pcm";
   static const String raw24Khz16BitMonoPcm = "raw-24khz-16bit-mono-pcm";
   @Deprecated(
     'The current Speech REST audio output list does not include RIFF formats.',
   )
-  static const String riff24Khz16BitMonoPcm = "riff-24khz-16bit-monopcm";
+  static const String riff24Khz16BitMonoPcm = "riff-24khz-16bit-mono-pcm";
   static const String raw48Khz16BitMonoPcm = "raw-48khz-16bit-mono-pcm";
   @Deprecated(
     'The current Speech REST audio output list does not include RIFF formats.',
   )
-  static const String riff48Khz16BitMonoPcm = "riff-48khz-16bit-monopcm";
+  static const String riff48Khz16BitMonoPcm = "riff-48khz-16bit-mono-pcm";
   static const String raw8Khz8BitMonoMulaw = "raw-8khz-8bit-mono-mulaw";
   @Deprecated(
     'The current Speech REST audio output list does not include RIFF formats.',

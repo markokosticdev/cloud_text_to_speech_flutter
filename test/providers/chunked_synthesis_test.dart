@@ -231,6 +231,7 @@ void main() {
     final body = jsonDecode(client.bodies.single) as Map<String, dynamic>;
     expect(body['OutputFormat'], 'mulaw');
     expect(body['SampleRate'], '8000');
+    expect(body.containsKey('Engine'), false);
   });
 
   test('Amazon rejects more than 3000 billed characters', () {
